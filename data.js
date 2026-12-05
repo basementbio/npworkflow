@@ -1,333 +1,79 @@
-/* Auto-generated PathwayRx NP Multi-Domain Knowledge Graph (PubChem, RCSB & RDKit Verified) */
+/* PathwayRx — Validated Druggable Targets, Approved Drugs & 3D Active-Site Knowledge Graph */
 (function (global) {
   'use strict';
-
-  const NP_WORKFLOW_CONTEXT = {
-  "stages": [
-    {
-      "id": "crude",
-      "label": "Crude Extract",
-      "short": "Crude",
-      "badge": "100s\u20131,000s metabolites \u00b7 50\u2013250 \u00b5g/mL",
-      "strategy": "Run whole-cell phenotypic screens (or BSL-1 C. elegans) plus efflux-deficient / hyperpermeable mutants (e.g., E. coli \u0394tolC, S. aureus RN4220) so minor active constituents (~0.1\u20131% of extract mass) still register. Avoid delicate biochemical kinase assays until pre-fractionated.",
-      "dereplication": "Always pair primary hits with a mammalian cytotoxicity / hemolysis counter-screen (target SI \u2265 10) and run untargeted LC-HRMS/MS \u2192 GNPS / NPAtlas / LOTUS before investing in isolation."
-    },
-    {
-      "id": "fraction",
-      "label": "Semi-Purified Fraction",
-      "short": "Fraction",
-      "badge": "5\u201330 metabolites \u00b7 5\u201350 \u00b5g/mL",
-      "strategy": "Use 96-well bioassay-guided SPE/HPLC fractionation paired with Bioactivity-Based Molecular Networking (correlating LC-MS peak intensity across active vs. adjacent inactive fractions). Deploy MoA reporter panels (PliaI, PrecA, BCP, tubulin turbidity).",
-      "dereplication": "Run PAINS & nuisance gates: add 0.01% Triton X-100 (detergent/aggregators), 1 mM DTT/GSH (nonspecific electrophiles/quinones), and check UV-vis spectra for polyenes, anthraquinones, and actinomycins."
-    },
-    {
-      "id": "pure",
-      "label": "Isolated Molecule",
-      "short": "Pure",
-      "badge": "Single compound \u00b7 HRMS + 1D/2D NMR \u00b7 nM\u2013\u00b5M",
-      "strategy": "Confirm exact MIC/IC50/CC50, select spontaneous resistant mutants for whole-genome sequencing (WGS) target ID, run biochemical enzyme IC50s, and align pharmacophores/docking against the 3D PDB structures in Step 7.",
-      "dereplication": "Verify novelty via exact formula & 13C/HSQC dereplication (NPAtlas, LOTUS, MarinLit, Reaxys). For lead optimization, evaluate semi-synthesis handles (OH, NH2, macrocycle) or biosynthetic gene cluster (BGC / antiSMASH) engineering."
-    }
-  ],
-  "sources": [
-    {
-      "id": "all",
-      "label": "All Sources",
-      "prep": {
-        "crude": "Desalt via C18/HP-20 SPE and remove bulk nonpolar lipids (hexanes partition) before plating in \u22641% DMSO.",
-        "fraction": "Generate 6\u201310 step-gradient C18/RP-HPLC fractions (10%\u2192100% MeCN) to separate polar salts from mid-polar drug-like bioactives and late-eluting fatty acids.",
-        "pure": "Verify \u226595% purity by ELSD/CAD + UV + 1H NMR (trace 0.5% potent bacterial impurity can falsify activity!)."
-      },
-      "nuisances": "Watch for universal extract nuisances: free fatty acids (linoleic/oleic), detergent saponins, tannins/polyphenols, heavy metals, and residual solvent carryover."
-    },
-    {
-      "id": "bacteria",
-      "label": "Bacteria",
-      "prep": {
-        "crude": "Extract broth with Amberlite XAD-16 / HP-20 resin or EtOAc; always run uninoculated media blanks (OSMAC / ISP2 / A1 controls) to eliminate media-derived artifacts.",
-        "fraction": "Split polar aminoglycoside/peptide fractions (HILIC/cation-exchange) from mid-polar polyketide/NRPS/RiPP fractions (C18 RP-HPLC). Profile by LC-MS/MS + GNPS.",
-        "pure": "Pair NMR structure elucidation with producer genome sequencing (antiSMASH) to link the molecule to its BGC and predict stereochemistry (KR/A-domain/epimerase motifs)."
-      },
-      "nuisances": "Bacterial frequent hitters to dereplicate early: streptothricin (broad G+/G\u2212), actinomycin D (m/z 1255.6), surfactin/iturin lytic lipopeptides (m/z 1008\u20131036), polymyxins, tetracycline/oxytetracycline, and prodigiosins."
-    },
-    {
-      "id": "fungi",
-      "label": "Fungi",
-      "prep": {
-        "crude": "Separate mycelial cake (MeOH/CH2Cl2) from culture filtrate (EtOAc/HP-20); fungi often partition lipophilic terpenoids/polyketides into mycelium and polar peptides into broth.",
-        "fraction": "Fractionate by silica or C18 flash chromatography; screen with both fungal-selective and mammalian HepG2 counter-screens early because mycotoxins dominate crude fungal hits.",
-        "pure": "Check Marfey's analysis for non-ribosomal peptides (echinocandins, cyclodepsipeptides) and ECD/DP4+ for stereochemically rich polyketides and meroterpenoids."
-      },
-      "nuisances": "Fungal frequent hitters to dereplicate early: gliotoxin (m/z 327.05, disulfide redox toxin), cytochalasins (actin), trichothecenes/T-2, brefeldin A (m/z 281.17), patulin, sterigmatocystin, and ergosterol/fatty acids."
-    },
-    {
-      "id": "plants",
-      "label": "Plants",
-      "prep": {
-        "crude": "MANDATORY polyphenol/tannin removal (polyamide-6 or PVPP column) and chlorophyll/wax removal (hexanes wash or C18 cartridge) \u2014 unstripped plant extracts fail almost all enzyme & cell screens!",
-        "fraction": "Use acid\u2013base partitioning to isolate alkaloid-enriched fractions cleanly from neutral terpenoids/flavonoids; separate amphiphilic saponins to prevent false hemolysis/lysis.",
-        "pure": "Check closely related plant analogs in LOTUS / COCONUT; evaluate sustainable resupply (tissue culture, semi-synthesis from abundant precursor like 10-DAB \u2192 paclitaxel)."
-      },
-      "nuisances": "Plant frequent hitters to dereplicate early: hydrolyzable/condensed tannins (precipitate proteins), triterpene/steroidal saponins (hemolytic detergents), catechols/quinones (PAINS redox cyclers), chlorophyll pheophytins, and ursolic/oleanolic acids."
-    }
-  ]
-};
-
-  const SCREENING_TRIAGE = {
-  "gram-positive": {
-    "primaryAssay": {
-      "crude": "96-well broth microdilution or agar disk/spot diffusion vs. S. aureus (MSSA RN4220 + MRSA USA300) and E. faecium (VRE) at 50\u2013200 \u00b5g/mL; positive control: vancomycin (1 \u00b5g/mL).",
-      "fraction": "2-fold serial dilution MIC (0.5\u201364 \u00b5g/mL) across MRSA + VRE + B. subtilis 168 (fast MoA surrogate); track peak-area correlation across adjacent HPLC fractions.",
-      "pure": "CLSI broth microdilution MIC/MBC panel (MRSA, VISA, VRE, linezolid-R) + time-kill kinetics (bactericidal vs. bacteriostatic) and macromolecular synthesis (MMS) incorporation."
-    },
-    "counterScreen": [
-      "Sheep RBC hemolysis assay (reject extracts with >10% lysis at 2\u00d7 active concentration \u2014 catches surfactins, saponins, and lytic amphiphiles).",
-      "HepG2 or Vero mammalian cytotoxicity (target Selectivity Index CC50/MIC \u2265 10).",
-      "BSA/serum shift assay (+10% FBS or 4% BSA) to catch nonspecific protein binders and free fatty acids."
-    ],
-    "moaBridge": [
-      "Cell Wall / Lipid II: B. subtilis PliaI-lacZ/lux reporter induction; exogenous Lipid II or D-Ala-D-Ala antagonism assay (reverses vancomycin/teixobactin MIC).",
-      "DNA / RNA / Ribosome: SOS PrecA reporter (gyrase/DNA damage); Bacterial Cytological Profiling (BCP) fluorescence microscopy distinguishes wall, membrane, DNA, and ribosome MoAs in 2 hours.",
-      "Membrane Depolarization: DiSC3(5) dye release + SYTOX Green permeability (distinguishes selective PG/daptomycin-like action from nonspecific detergent lysis)."
-    ],
-    "dereplication": [
-      "Free unsaturated fatty acids (linoleic m/z 281.25, oleic m/z 283.26) \u2014 ubiquitous false positives in Gram+ crude screens (abolished by 4% BSA).",
-      "Surfactins / iturins / fengycins (Bacillus cyclic lipopeptides, m/z 1008\u20131064) \u2014 rapid hemolysis.",
-      "Actinomycin D (m/z 1255.64, bright orange UV 443 nm), streptothricin (polar, high renal tox), and tannins (plant extracts)."
-    ]
-  },
-  "gram-negative": {
-    "primaryAssay": {
-      "crude": "Paired WT vs. Hyperpermeable/Efflux-Null Screen! Screen crude extracts against E. coli \u0394tolC or lptD4213 (or P. aeruginosa \u0394mexAB-oprM) alongside WT K. pneumoniae/A. baumannii at 100\u2013250 \u00b5g/mL \u2014 catches active leads blocked by OM/efflux!",
-      "fraction": "Checkerboard / potentiation screen (fraction + sub-MIC colistin/PMBN 0.5 \u00b5g/mL or PA\u03b2N efflux blocker) to separate intrinsic target potency from outer-membrane entry barriers.",
-      "pure": "Full ESKAPE MDR/CRE/CRAB panel (KPC, NDM-1, OXA-23) + LC-MS intracellular accumulation assay (Hergenrother eNTRy rules) + spontaneous resistance frequency + WGS."
-    },
-    "counterScreen": [
-      "Polymyxin/cationic detergent check: test MIC shift in high-Mg\u00b2\u207a/Ca\u00b2\u207a (5 mM) cation-adjusted MHB \u2014 cationic LPS-binders lose >8\u00d7 potency in high divalent cations.",
-      "Hemolysis + HK-2 renal proximal tubule / HepG2 cytotoxicity (critical for Gram\u2212 peptide/aminoglycoside leads).",
-      "\u03b2-Lactamase stability panel (KPC-2, NDM-1, AmpC) if fraction shows \u03b2-lactam-like spheroplast phenotype."
-    ],
-    "moaBridge": [
-      "Outer Membrane / LPS (LpxC, Lpt, BamA): E. coli \u03c3E (PrpoE) envelope-stress reporter + membrane-blebbing morphology + sensitization to vancomycin/rifampicin (OM permeabilization).",
-      "Cell Wall (PBP2 vs PBP3): Microscopy shows spherical rounding (PBP2) vs. extreme filamentation (PBP3) within 60 min.",
-      "Efflux / Resistance Breaker: If inactive alone on WT but rescues meropenem/ciprofloxacin by \u22654\u00d7, evaluate \u03b2-lactamase inhibition (nitrocefin assay) or AcrAB-TolC efflux inhibition (Hoechst 33342 accumulation)."
-    ],
-    "dereplication": [
-      "Polymyxins / colistin (Paenibacillus, m/z 1155\u20131203, multiply charged [M+2H]\u00b2\u207a/[M+3H]\u00b3\u207a).",
-      "Streptothricins (Streptomyces, polar nourseothricin complex, m/z 503 + 128n Lys ladder) \u2014 #1 rediscovered Gram\u2212 soil hit!",
-      "Aminoglycosides (streptomycin m/z 582.27, kanamycin m/z 485.25) & tetracyclines (m/z 445.16) \u2014 check early by polar HILIC-MS."
-    ]
-  },
-  "yeast-pathogens": {
-    "primaryAssay": {
-      "crude": "CLSI M27-style microdilution or resazurin/AlamarBlue viability screen against C. albicans (plus efflux-null cdr1\u0394/mdr1\u0394 mutant for crude sensitivity), C. auris, and C. neoformans at 50\u2013200 \u00b5g/mL; positive control: fluconazole or amphotericin B.",
-      "fraction": "Serial dilution MIC + fungicidal (MFC) determination across azole-R C. auris and C. neoformans; monitor hyphal-switching inhibition in C. albicans Spider/RPMI media.",
-      "pure": "Broad Candida/Cryptococcus clinical panel + checkerboard synergy with fluconazole/caspofungin + mammalian Vero/HepG2 SI (must exceed 20\u00d7 given shared eukaryotic machinery)."
-    },
-    "counterScreen": [
-      "Mammalian cytotoxicity (HepG2 / HEK293) is NON-NEGOTIABLE: fungi are eukaryotes, so actin/tubulin/ribosome poisons kill both yeast and human cells equally (SI ~ 1).",
-      "Sheep RBC hemolysis \u2014 catches amphiphilic saponins and non-selective polyenes.",
-      "CYP3A4 / human CYP51 counter-screen for azole-like nitrogen heterocycles."
-    ],
-    "moaBridge": [
-      "Ergosterol / Polyene Rescue: Add exogenous ergosterol (100\u2013200 \u00b5g/mL) \u2014 \u22658\u00d7 MIC increase instantly diagnoses a direct ergosterol binder (polyene-like)!",
-      "Cell Wall (Fks1 / Gwt1): Sorbitol osmotic-protection assay (0.8 M sorbitol rescues cell-wall inhibitors by \u22654\u00d7 MIC) + Calcofluor White chitin stress staining.",
-      "Haploinsufficiency / Chemical Genetics: S. cerevisiae heterozygous deletion pool (HIP-HOP) or C. albicans GRACE library pinpoints exact fungal gene targets from \u00b5g quantities."
-    ],
-    "dereplication": [
-      "Polyene macrolides (amphotericin B m/z 924.50, nystatin m/z 926.51, filipin) \u2014 unmistakable 3-peak UV-vis triplet at 360\u2013408 nm!",
-      "Plant triterpene/steroidal saponins (strong foaming + hemolysis + ergosterol/cholesterol binding).",
-      "Cycloheximide (m/z 282.17, fungal/eukaryotic ribosome poison \u2014 kills HepG2 equally) and gliotoxin (m/z 327.05)."
-    ]
-  },
-  "filamentous-molds": {
-    "primaryAssay": {
-      "crude": "A. fumigatus conidial germination & XTT/resazurin metabolic reduction screen in 96-well plates (50\u2013200 \u00b5g/mL); include an azole-resistant TR34/L98H strain early to prioritize novel MoAs over CYP51 rediscovery.",
-      "fraction": "Minimum Effective Concentration (MEC \u2014 aberrant hyper-branched hyphal tips, classic for Fks1/Gwt1) vs. complete MIC/MFC lysis readout across HPLC fractions.",
-      "pure": "CLSI M38 broth microdilution vs. WT + TR34/L98H A. fumigatus + Mucorales/Fusarium spectrum + time-lapse hyphal-tip microscopy + HepG2 SI."
-    },
-    "counterScreen": [
-      "Mammalian cytotoxicity (HepG2 / A549 lung epithelial) \u2014 filters out general eukaryotic mycotoxins (trichothecenes, cytochalasins, gliotoxin).",
-      "Exogenous pyrimidine (uridine/uracil) rescue \u2014 quickly identifies DHODH / pyrimidine pathway hits like olorofim!",
-      "Lung surfactant / serum binding assay (essential for invasive pulmonary aspergillosis translation)."
-    ],
-    "moaBridge": [
-      "Fungal DHODH (Olorofim-like): Exogenous uridine/orotate supplementation completely rescues A. fumigatus growth; note intrinsic inactivity against Candida/Mucorales.",
-      "Cell Wall / GPI-Anchor (Fks1 / Gwt1): Microscopic stubby hyper-branched hyphal tips (MEC phenotype) + osmotic stabilization by 0.8 M sorbitol.",
-      "Ergosterol Biosynthesis (CYP51A): GC-MS/LC-MS sterol profiling shows lanosterol/eburicol accumulation + loss of ergosterol."
-    ],
-    "dereplication": [
-      "Echinocandins / pneumocandins (fungal lipohexapeptides, m/z 1065\u20131270) & enfumafungin-class triterpenoids.",
-      "Strobilurins / azoxystrobin-like respiratory Complex III inhibitors (fungal basidiomycete metabolites, m/z 258\u2013404).",
-      "Gliotoxin, fumagillin (m/z 459.24), and cycloheximide (poor mammalian SI)."
-    ]
-  },
-  "mitotic-dna-payloads": {
-    "primaryAssay": {
-      "crude": "Differential Cytotoxicity Screen! Screen crude extracts (10\u2013100 \u00b5g/mL) in parallel against cancer line (HeLa / A549 / HCT-116) AND non-transformed human cells (MRC-5 / RPE-1 / PBMC) using CellTiter-Glo or SRB; prioritize hits with >5\u00d7 selectivity OR sub-\u00b5g/mL ultra-potency (ADC warhead candidates!).",
-      "fraction": "High-content Cell Painting / G2-M mitotic arrest (phospho-Histone H3) + \u03b3H2AX DNA-damage immunofluorescence across active HPLC fractions; benchmark IC50 against paclitaxel (5 nM) and SN-38 (10 nM).",
-      "pure": "NCI-60 5-dose panel + COMPARE algorithm (fingerprint matching rapidly identifies tubulin, Topo I, Topo II, or novel MoA!) + biochemical tubulin polymerization or Topo I/II cleavage assay."
-    },
-    "counterScreen": [
-      "Detergent / membrane lysis gate (LDH release at 2 h) \u2014 immediately eliminates saponins, fatty acids, and nonspecific membrane disruptors.",
-      "Redox / ROS artifact check (\u00b1 5 mM N-acetylcysteine or catalase) \u2014 weeds out polyphenolic catechol/quinone H2O2 generators in plant extracts.",
-      "P-gp / MDR1 efflux ratio (KB-3-1 vs. KB-V1) to assess whether the scaffold overcomes multidrug resistance."
-    ],
-    "moaBridge": [
-      "Microtubule Stabilizer vs. Destabilizer: Cell-free purified porcine/bovine tubulin turbidity assay (340 nm) cleanly separates taxane/epothilone stabilizers (accelerated polymerization) from vinca/maytansine destabilizers (blocked polymerization)!",
-      "Topoisomerase I vs. II Poison: Plasmid supercoiled pBR322 DNA relaxation & decatenation gel (kDNA) + KCl-SDS trapped cleavage-complex band.",
-      "ADC Payload Potential: Ultra-potent natural products (IC50 < 1 nM) with low standalone therapeutic index are prized as Antibody-Drug Conjugate payloads if they bear a clean conjugatable handle (amine, hydroxyl, disulfide)."
-    ],
-    "dereplication": [
-      "Anthracyclines (doxorubicin/daunorubicin, Streptomyces, red-orange UV 480 nm) & actinomycin D (m/z 1255.64).",
-      "Plant lignans (podophyllotoxin m/z 415.14), cardiac glycosides (ouabain/digoxin \u2014 potent Na+/K+-ATPase toxins in human lines!), and cucurbitacins.",
-      "Fungal cytochalasins (m/z 478\u2013508, actin-capping multinucleated phenotype) & trichothecenes."
-    ]
-  },
-  "proteostasis-epigenetic": {
-    "primaryAssay": {
-      "crude": "Cell-based pathway reporters beat raw biochemical lysates for crude extracts: Ub-G76V-GFP proteasome accumulation reporter (MM.1S / HeLa), Hsp70-luciferase heat-shock reporter (Hsp90), or cellular HDAC fluorogenic assay (Boc-Lys(Ac)-AMC) at 25\u2013100 \u00b5g/mL.",
-      "fraction": "Counter-profile active fractions in proteasome-inhibitor-sensitive MM.1S vs. solid tumor lines + purified 20S proteasome \u03b25/\u03b22/\u03b21 fluorogenic assay (with 0.01% Triton X-100 to prevent aggregation artifacts).",
-      "pure": "Active-site competition probe profiling (MV151 / Bodipy-epoxomicin for proteasome; FITC-geldanamycin FP assay for Hsp90; recombinant HDAC1\u201311 isoform panel; FKBP12\u2013mTOR TR-FRET)."
-    },
-    "counterScreen": [
-      "DTT / GSH thiol-reactivity assay (1 mM DTT): nonspecific Michael acceptors & quinones lose all activity in DTT, whereas selective \u03b2-lactones (salinosporamide) or disulfide prodrugs (romidepsin \u2014 activated by GSH!) show distinct signatures.",
-      "0.01% Triton X-100 detergent test in biochemical 20S proteasome and HDAC assays to reject colloidal aggregators.",
-      "Zinc-chelation selectivity check (EDTA/Zn\u00b2\u207a titration) for HDAC hits to distinguish selective pharmacophores from crude metal chelators."
-    ],
-    "moaBridge": [
-      "20S Proteasome: Poly-ubiquitinated protein ladder on Western blot + rapid Ub-GFP accumulation + selective inhibition of Suc-LLVY-AMC (chymotrypsin-like \u03b25) without killing non-proteasome proteases.",
-      "Hsp90 Chaperone: Simultaneous client degradation (HER2, Raf-1, Akt drop) paired with strong compensatory Hsp70 upregulation (pathognomonic signature!).",
-      "Class I HDAC vs. mTOR: Hyper-acetylated Histone H3 (Ac-H3K9) + p21 induction (HDAC) vs. rapid loss of phospho-S6K/4E-BP1 + G1 arrest without acute necrosis (mTOR/rapalog)."
-    ],
-    "dereplication": [
-      "Polyphenols / tannins (EGCG, ellagic acid) & plant quinones (juglone, plumbagin) give false positives in cell-free 20S proteasome & HDAC assays \u2014 always strip plants with PVPP!",
-      "Geldanamycin (m/z 561.28, yellow benzoquinone ansamycin) & radicicol (m/z 365.08, fungal resorcylic acid lactone) \u2014 frequent microbial Hsp90 rediscoveries.",
-      "Trichostatin A (m/z 303.17), trapoxins, and rapamycin (m/z 914.56, [M+Na]+ 936.54) \u2014 check NPAtlas/GNPS early."
-    ]
-  },
-  "protozoa-apicomplexa-kineto": {
-    "primaryAssay": {
-      "crude": "Whole-organism blood-stage phenotypic screens tolerate crude extracts well (25\u2013100 \u00b5g/mL): P. falciparum 3D7 (CQ-S) & Dd2 (MDR) SYBR Green I DNA assay in human RBCs, or T. brucei bloodstream-form resazurin viability assay.",
-      "fraction": "IC50 dose-response across drug-sensitive + MDR parasite lines (P. falciparum Dd2/W2; L. donovani intramacrophage amastigotes) paired with bioactivity-based molecular networking.",
-      "pure": "Stage-specificity & parasite reduction ratio (PRR \u2014 fast-killing artemisinin-like vs. slow-killing atovaquone/DSM265-like), cross-resistance profiling on mutant lines (PfATP4, PfDHODH, CytB, K13), and in vitro resistance selection + WGS."
-    },
-    "counterScreen": [
-      "HepG2 / THP-1 host-cell cytotoxicity (essential! Target Selectivity Index CC50/IC50 \u2265 10 for crude extracts, \u2265 50 for purified leads).",
-      "Uninfected human RBC hemolysis assay (for P. falciparum screens \u2014 hemolytic saponins mimic antimalarial activity by lysing host erythrocytes!).",
-      "Isopentenyl pyrophosphate (IPP 200 \u00b5M) rescue \u2014 diagnoses apicoplast 'delayed-death' hits in P. falciparum."
-    ],
-    "moaBridge": [
-      "Mitochondrial Electron Transport / DHODH: Transgenic P. falciparum expressing yeast cytosolic DHODH (yDHODH) becomes completely resistant to BOTH Cytochrome bc1 (atovaquone) and PfDHODH (DSM265) inhibitors \u2014 single-assay MoA diagnosis!",
-      "Heme / Food Vacuole (Artemisinin/Quinine): \u03b2-Hematin (hemozoin) formation inhibition assay + ring-stage survival assay (RSA0-3h) in Kelch13 C580Y mutant.",
-      "Kinetoplastid Proteasome vs. Redox: Ubiquitin accumulation in T. cruzi/L. donovani + TryR DTNB enzyme assay vs. mammalian glutathione reductase selectivity."
-    ],
-    "dereplication": [
-      "Plant sesquiterpene lactones (artemisinin m/z 283.15, parthenolide), cinchona alkaloids (quinine m/z 325.19), and berberine (m/z 336.12, bright yellow fluorescence).",
-      "Naphthoquinones (lapachol m/z 243.10, plumbagin m/z 189.05) \u2014 active in redox/bc1 screens but check mammalian SI carefully.",
-      "Saponins & free fatty acids (cause RBC lysis in P. falciparum screens \u2192 always check RBC hemolysis!)."
-    ]
-  },
-  "helminths-nematodes": {
-    "primaryAssay": {
-      "crude": "BSL-1 Caenorhabditis elegans (N2 wild-type) 96-well motility / thrashing & larval development assay at 50\u2013250 \u00b5g/mL \u2014 ideal benchtop surrogate for parasitic nematodes requiring zero BSL-2/3 containment! For flatworms: S. mansoni newly transformed schistosomula (NTS) motility.",
-      "fraction": "Automated worm-tracker / microscopic paralysis scoring (24 h & 72 h) across RP-HPLC fractions; counter-test on ivermectin-resistant C. elegans (avr-14; avr-15; glc-1 triple mutant) and benzimidazole-resistant (ben-1) strains!",
-      "pure": "Dose-response EC50 on C. elegans N2 + mutant resistance panel + parasitic nematode validation (Haemonchus contortus L3/exsheathed L3 or adult S. mansoni) + mammalian HepG2/neurotoxicity SI."
-    },
-    "counterScreen": [
-      "E. coli OP50 food-source viability check! If your extract kills the OP50 bacterial lawn, C. elegans starves/arrests \u2014 use heat-killed OP50 or axenic media to separate true anthelmintics from antibiotics!",
-      "Mammalian HepG2 & SH-SY5Y neuronal counter-screen (and GABAA receptor selectivity vs. invertebrate GluCl).",
-      "Cuticle permeability check: test C. elegans bus-8 or bus-17 cuticle-permeable mutant alongside WT N2 to detect active compounds blocked by the nematode cuticle."
-    ],
-    "moaBridge": [
-      "Invertebrate GluCl Channel (Ivermectin-like): Rapid flaccid paralysis + complete arrest of pharyngeal pumping within 1\u20132 h; loss of activity in C. elegans avr-14; avr-15; glc-1 triple mutant confirms GluCl!",
-      "Nematode \u03b2-Tubulin (Albendazole-like): Slow embryonic lethality / 'uncoordinated' (Unc) larval arrest; complete resistance in C. elegans ben-1 deletion mutant confirms \u03b2-tubulin!",
-      "Schistosome TRPM_PZQ / Ca\u00b2\u207a Influx (Praziquantel-like): Rapid spastic muscular contraction ('curling') + tegumental blebbing within minutes, dependent on extracellular Ca\u00b2\u207a."
-    ],
-    "dereplication": [
-      "Avermectins & milbemycins (Streptomyces avermitilis / hygroscopicus, m/z 875.51 [M+H]+ / 897.49 [M+Na]+) \u2014 #1 ultra-potent bacterial hit in C. elegans screens!",
-      "Fungal cyclooctadepsipeptides (PF1022A / emodepside class, Rosellinia, m/z 949.55) & paraherquamides / marcfortines (Penicillium/Aspergillus).",
-      "Bacterial violacein, phenazines (pyocyanin), and plant condensed tannins/alkaloids (nicotine/arecoline cause cholinergic spastic paralysis)."
-    ]
-  }
-};
 
   const DISEASES = [
   {
     "id": "antibiotics",
     "name": "Antibiotics",
     "status": "active",
-    "description": "Environmental bacterial & fungal extract screens across all 6 ESKAPE pathogens\u2014with Gram+/Gram\u2212 permeability rules, efflux-null surrogates, and NP rediscovery alerts.",
+    "description": "Validated bacterial drug targets across all 6 ESKAPE pathogens\u2014spanning Gram-positive and Gram-negative cell envelopes, active-site 3D PDBs, and approved antibiotic scaffolds.",
     "tags": [
       "6 ESKAPE",
       "18 Targets",
-      "37 Scaffolds",
-      "Crude-Friendly"
+      "37 Drugs & Scaffolds"
     ],
     "step2Label": "Gram Class",
     "step2Eyebrow": "Cell Envelope Architecture",
     "step2Title": "Choose Gram Classification",
-    "step2Desc": "Cell-envelope architecture dictates molecular weight limits, efflux barriers, and which membrane targets can be hit directly from crude extracts.",
+    "step2Desc": "Cell-envelope architecture determines which membrane and outer-membrane targets exist alongside permeability and efflux constraints.",
     "step3Label": "ESKAPE Pathogen",
     "step3Eyebrow": "Priority ESKAPE Pathogens",
-    "step3Desc": "WHO-prioritized ESKAPE pathogens paired with hyperpermeable/efflux-null screening surrogates and dereplication watchlists."
+    "step3Desc": "WHO-prioritized ESKAPE pathogens with dominant clinical resistance mechanisms and validated antibacterial targets."
   },
   {
     "id": "antifungals",
     "name": "Antifungals",
     "status": "active",
-    "description": "WHO Top 4 Critical fungal pathogens\u2014capturing glucan synthase (Fks1), GPI-anchor (Gwt1), ergosterol, and mold-selective DHODH screens with eukaryotic selectivity gates.",
+    "description": "WHO Top 4 Critical Priority fungal pathogens\u2014covering \u03b2-1,3-glucan synthase (Fks1), Gwt1, CYP51/ergosterol, and fungal-selective DHODH targets with approved drugs.",
     "tags": [
       "Top 4 Fungi",
       "6 Targets",
-      "12 Scaffolds",
-      "Crude-Friendly"
+      "12 Drugs & Scaffolds"
     ],
     "step2Label": "Fungal Class",
     "step2Eyebrow": "Fungal Morphotype & Wall",
     "step2Title": "Choose Fungal Pathogen Class",
-    "step2Desc": "Eukaryotic yeasts and filamentous molds differ sharply in capsule barriers, glucan composition, and host-selectivity requirements.",
+    "step2Desc": "Eukaryotic yeasts and filamentous molds differ sharply in capsule barriers, cell-wall composition, and target susceptibility.",
     "step3Label": "Fungal Pathogen",
     "step3Eyebrow": "WHO Top 4 Critical Fungal Pathogens",
-    "step3Desc": "Select from the 4 WHO Critical Priority invasive fungal pathogens with osmotic/ergosterol MoA rescue diagnostics."
+    "step3Desc": "Select from the 4 WHO Critical Priority invasive fungal pathogens to explore their validated targets and approved antifungals."
   },
   {
     "id": "oncology",
-    "name": "NP Oncology & ADC Payloads",
+    "name": "Oncology",
     "status": "active",
-    "description": "Natural-product-validated oncology screens replacing synthetic kinase panels\u2014covering microtubules, Topo I/II, 20S proteasome, Hsp90, HDAC, and mTOR/ADC warhead pathways.",
+    "description": "Clinically validated cytotoxic, proteostasis, and epigenetic cancer targets\u2014covering tubulin sites, Topo I/II, 20S proteasome, Hsp90, Class I HDACs, and FKBP12\u2013mTOR.",
     "tags": [
-      "4 NP Panels",
+      "4 Target Classes",
       "8 Targets",
-      "16 NP Scaffolds",
-      "ADC Payloads"
+      "16 Drugs & Scaffolds"
     ],
-    "step2Label": "Phenotypic Axis",
-    "step2Eyebrow": "Natural-Product Oncology Axis",
-    "step2Title": "Choose NP Cytotoxic or Proteostasis Screening Axis",
-    "step2Desc": "Natural products from bacteria, fungi, and plants dominate mitotic/DNA-damaging ADC payloads and proteostasis/epigenetic modulators\u2014not synthetic mutant-kinase pockets.",
-    "step3Label": "Screening Panel",
-    "step3Eyebrow": "Phenotypic Cell & Reporter Panels",
-    "step3Desc": "Select an extract-compatible phenotypic or reporter panel designed to separate selective NP bioactives from nonspecific cytotoxins and saponins."
+    "step2Label": "Target Axis",
+    "step2Eyebrow": "Oncology Target Axis",
+    "step2Title": "Choose Validated Oncology Target Axis",
+    "step2Desc": "Explore clinically validated cytoskeletal, DNA-topology, protein-degradation, and chromatin/mTOR targets with co-crystal drug-binding structures.",
+    "step3Label": "Target Group",
+    "step3Eyebrow": "Validated Oncology Target Groups",
+    "step3Desc": "Select a clinically validated oncology target group to inspect its cellular compartments, active sites, and FDA-approved drugs."
   },
   {
     "id": "antiparasitics",
     "name": "Antiparasitics & NTDs",
     "status": "active",
-    "description": "High-yield natural product screens across Plasmodium, Trypanosoma/Leishmania, Schistosoma, and BSL-1 C. elegans nematode surrogates\u2014home to artemisinin and ivermectin.",
+    "description": "Validated antiparasitic drug targets across Plasmodium, Trypanosoma/Leishmania, parasitic nematodes, and Schistosoma\u2014with approved drugs and 3D binding-site structures.",
     "tags": [
-      "4 Parasite Panels",
+      "4 Parasite Groups",
       "8 Targets",
-      "14 Scaffolds",
-      "BSL-1 Option"
+      "14 Drugs & Scaffolds"
     ],
     "step2Label": "Parasite Class",
-    "step2Eyebrow": "Parasite Clade & Biosafety Tier",
-    "step2Title": "Choose Protozoan or Helminth / C. elegans Class",
-    "step2Desc": "Whole-organism antiparasitic screens tolerate crude environmental extracts remarkably well when paired with a HepG2/RBC Selectivity Index counter-screen.",
-    "step3Label": "Parasite / Model",
-    "step3Eyebrow": "Priority Parasites & BSL-1 Surrogates",
-    "step3Desc": "Select a protozoan pathogen or BSL-1 C. elegans / flatworm phenotypic model to inspect its screening triage, MoA bridge, and validated targets."
+    "step2Eyebrow": "Parasite Clade & Biology",
+    "step2Title": "Choose Protozoan or Helminth Parasite Class",
+    "step2Desc": "Protozoan parasites and multicellular helminths harbor parasite-exclusive organelles, redox enzymes, and invertebrate ion channels.",
+    "step3Label": "Parasite",
+    "step3Eyebrow": "Priority Parasitic Pathogens",
+    "step3Desc": "Select a protozoan or helminth pathogen to explore its druggable compartments, active sites, and approved antiparasitic drugs."
   }
 ];
 
@@ -438,26 +184,26 @@
   {
     "id": "mitotic-dna-payloads",
     "diseaseId": "oncology",
-    "name": "Mitotic Poisons & DNA-Damaging Payloads",
+    "name": "Cytoskeletal & Topoisomerase Targets",
     "tone": "cobalt",
-    "badge": "Cytoskeleton \u00b7 Topo I/II \u00b7 ADC Warheads",
-    "summaryList": "Mitotic Arrest Panel \u00b7 Topo I/II Cleavage Panel",
-    "description": "The historical powerhouse of natural-product oncology (taxanes, vincas, maytansinoids, epothilones, camptothecins, anthracyclines). Ultra-potent picomolar-to-nanomolar hits with narrow standalone windows now command top value as Antibody-Drug Conjugate (ADC) payloads.",
-    "medchemRule": "Screen extracts in paired cancer vs. non-transformed cells (MRC-5/RPE-1) + 2 h LDH lysis check to remove lytic saponins. For ultra-potent hits (IC50 < 1 nM), inspect conjugatable handles (OH, NH2, S-S) for ADC linker attachment.",
+    "badge": "Tubulin \u00b7 TOP1 \u00b7 TOP2 \u00b7 ADC Payloads",
+    "summaryList": "Microtubule Targets \u00b7 Topoisomerase I & II",
+    "description": "Cornerstone natural-product oncology targets (taxanes, vincas, maytansinoids, epothilones, camptothecins, epipodophyllotoxins, anthracyclines) that power both frontline chemotherapy and modern Antibody-Drug Conjugates (ADCs).",
+    "medchemRule": "Key structural levers include overcoming P-gp/MDR1 efflux (epothilones vs. paclitaxel), TOP2\u03b1 over TOP2\u03b2 selectivity to avoid cardiotoxicity, and linker-ready handles on picomolar tubulin/TOP1 ADC payloads.",
     "layers": [
       {
-        "label": "Differential Cytotoxicity & LDH Gate",
-        "detail": "Cancer vs. non-tumor + lysis filter",
+        "label": "\u03b2-Tubulin Taxane Stabilizer Pocket",
+        "detail": "Luminal M-loop (Paclitaxel \u00b7 Epothilone)",
         "highlight": true
       },
       {
-        "label": "Microtubule Dynamics (\u03b1/\u03b2-Tubulin)",
-        "detail": "Taxane stabilizers \u00b7 Vinca/Maytansine destabilizers",
+        "label": "\u03b2-Tubulin Vinca & Maytansine Sites",
+        "detail": "Plus-end capping (Vincristine \u00b7 Maytansine)",
         "highlight": false
       },
       {
         "label": "Nuclear Topoisomerases (TOP1 / TOP2)",
-        "detail": "Camptothecin \u00b7 Etoposide \u00b7 Anthracyclines",
+        "detail": "Interfacial DNA poisons (SN-38 \u00b7 Etoposide)",
         "highlight": false
       }
     ]
@@ -465,26 +211,26 @@
   {
     "id": "proteostasis-epigenetic",
     "diseaseId": "oncology",
-    "name": "Proteostasis, Chaperone & Epigenetic Axis",
+    "name": "Proteostasis, Chaperone & Epigenetic Targets",
     "tone": "rose",
     "badge": "20S Proteasome \u00b7 Hsp90 \u00b7 HDAC \u00b7 mTOR",
-    "summaryList": "Proteasome/Hsp90 Panel \u00b7 Chromatin/mTOR Panel",
-    "description": "Evolutionarily conserved stress-response, protein-degradation, and chromatin targets repeatedly conquered by marine/soil actinomycetes and fungi (salinosporamide A, epoxomicin, geldanamycin, radicicol, romidepsin, rapamycin).",
-    "medchemRule": "Use cellular reporter screens (Ub-GFP, Hsp70-luc, Ac-H3) on crude extracts rather than raw biochemical lysates\u2014strip plant extracts with PVPP first and run DTT/Triton X-100 controls on fractions to reject PAINS quinones.",
+    "summaryList": "Proteasome & Hsp90 \u00b7 HDAC & mTOR",
+    "description": "Clinically validated protein-turnover, chaperone-folding, chromatin-remodeling, and molecular-glue targets anchored by iconic microbial natural products and FDA-approved derivatives.",
+    "medchemRule": "Exploit active-site Thr1 covalent trapping selectivity (morpholino / THF ring closure in 20S proteasome), non-quinone Hsp90 resorcinol motifs, Class I HDAC rim-loop selectivity, and FKBP12 presenter-protein recruitment.",
     "layers": [
       {
-        "label": "20S Proteasome & Hsp90 Chaperone",
+        "label": "20S Proteasome \u03b25 & Hsp90 ATPase",
         "detail": "Salinosporamide \u00b7 Epoxomicin \u00b7 Geldanamycin",
         "highlight": true
       },
       {
-        "label": "Class I HDAC Chromatin Remodeling",
-        "detail": "Romidepsin (disulfide prodrug) \u00b7 Trichostatin A",
+        "label": "Class I HDAC Catalytic Zn\u00b2\u207a Channel",
+        "detail": "Romidepsin \u00b7 Trichostatin A",
         "highlight": false
       },
       {
-        "label": "FKBP12\u2013mTOR Molecular Glue Axis",
-        "detail": "Rapamycin \u00b7 Everolimus macrocycles",
+        "label": "FKBP12\u2013mTOR FRB Ternary Interface",
+        "detail": "Rapamycin \u00b7 Everolimus molecular glues",
         "highlight": false
       }
     ]
@@ -496,8 +242,8 @@
     "tone": "amber",
     "badge": "Malaria \u00b7 Trypanosoma \u00b7 Leishmania",
     "summaryList": "P. falciparum \u00b7 Trypanosoma / Leishmania",
-    "description": "Unicellular eukaryotic parasites harboring unique druggable biology\u2014hemoglobin-digesting food vacuoles, apicoplasts, species-divergent mitochondrial DHODH/Cyt bc1, trypanothione redox, and selective kinetoplastid 20S proteasomes.",
-    "medchemRule": "Pair every whole-parasite crude-extract screen with HepG2/THP-1 cytotoxicity (target SI \u2265 10 crude, \u2265 50 pure) and an uninfected RBC hemolysis check (for P. falciparum) to catch hemolytic saponins.",
+    "description": "Unicellular eukaryotic parasites harboring parasite-exclusive druggable biology\u2014hemoglobin-digesting food vacuoles, species-divergent mitochondrial DHODH and Cytochrome bc1, trypanothione redox, and selective kinetoplastid 20S proteasomes.",
+    "medchemRule": "Maximize selectivity over human eukaryotic orthologs (e.g., >1,000\u00d7 PfDHODH and kinetoplastid \u03b24/\u03b25 proteasome selectivity) and monitor resistance mutations (PfKelch13, CYTB Y268S).",
     "layers": [
       {
         "label": "Food Vacuole & Heme Activation",
@@ -505,12 +251,12 @@
         "highlight": true
       },
       {
-        "label": "Mitochondrial bc1 & PfDHODH",
+        "label": "Mitochondrial bc1 Qo & PfDHODH",
         "detail": "Atovaquone \u00b7 Lapachol \u00b7 DSM265",
         "highlight": false
       },
       {
-        "label": "Kinetoplastid Proteasome & TryR",
+        "label": "Kinetoplastid 20S Proteasome & TryR",
         "detail": "LXE408 \u00b7 Plumbagin \u00b7 Berberine",
         "highlight": false
       }
@@ -519,26 +265,26 @@
   {
     "id": "helminths-nematodes",
     "diseaseId": "antiparasitics",
-    "name": "Helminths & Nematodes (BSL-1 C. elegans)",
+    "name": "Helminths & Nematodes",
     "tone": "forest",
-    "badge": "BSL-1 Surrogate \u00b7 Invertebrate Ion Channels",
-    "summaryList": "C. elegans / Nematodes \u00b7 S. mansoni",
-    "description": "Multicellular parasitic worms whose invertebrate-exclusive neuromuscular ion channels (GluCl, Slo-1) and divergent \u03b2-tubulins yielded blockbuster microbial anthelmintics (ivermectin, milbemycins, emodepside). C. elegans allows high-throughput whole-animal NP screening on a standard BSL-1 bench!",
-    "medchemRule": "Always control for OP50 E. coli food killing (use heat-killed OP50 or axenic media) and run parallel cuticle-permeable bus-8/bus-17 + ivermectin-R (avr-14/15/glc-1) mutant strains to spot novel MoAs immediately.",
+    "badge": "Invertebrate Ion Channels \u00b7 Tubulin \u00b7 Tegument",
+    "summaryList": "Nematodes (C. elegans) \u00b7 S. mansoni",
+    "description": "Multicellular parasitic worms whose invertebrate-exclusive neuromuscular ion channels (GluCl, TRPM_PZQ), divergent \u03b2-tubulins, and thiol-redox enzymes enable highly selective anthelmintic therapy.",
+    "medchemRule": "Exploit invertebrate-exclusive transmembrane channel pockets (GluCl M1\u2013M3 interface; Sm.TRPM_PZQ), nematode-selective \u03b2-tubulin Phe200/Glu198 residues, and juvenile-stage coverage in schistosomiasis.",
     "layers": [
       {
-        "label": "Nematode Cuticle & Pharyngeal Pump",
-        "detail": "bus-8 permeable mutant catches polar leads",
+        "label": "Invertebrate GluCl Cl\u207b Channels",
+        "detail": "Ivermectin \u00b7 Moxidectin transmembrane site",
         "highlight": true
       },
       {
-        "label": "Invertebrate GluCl Cl\u207b Channels",
-        "detail": "Ivermectin \u00b7 Moxidectin macrocyclic lactones",
+        "label": "Helminth \u03b2-Tubulin Colchicine Site",
+        "detail": "Albendazole \u00b7 Phe200 / Glu198 selectivity",
         "highlight": false
       },
       {
-        "label": "\u03b2-Tubulin & Schistosome TRPM / TGR",
-        "detail": "Albendazole \u00b7 Praziquantel \u00b7 Artemether",
+        "label": "Schistosome TRPM_PZQ & SmTGR",
+        "detail": "Praziquantel \u00b7 Artemether",
         "highlight": false
       }
     ]
@@ -732,17 +478,17 @@
     "subClassId": "mitotic-dna-payloads",
     "code": "MT",
     "isLatin": false,
-    "name": "Mitotic Arrest & Tubulin Panel",
-    "clinicalCode": "HeLa / A549 \u00b7 G2/M pH3 + Tubulin Turbidity",
-    "priorityLabel": "High NP Yield",
-    "priorityClass": "high",
-    "description": "Phenotypic cell-cycle arrest screen paired with cell-free tubulin polymerization turbidity\u2014the fastest route to discover microtubule stabilizers (taxane/epothilone-like) or picomolar ADC destabilizers (maytansine/auristatin-like) from bacteria, fungi, and plants.",
+    "name": "Microtubule-Targeted Solid & Hematologic Tumors",
+    "clinicalCode": "TUBB Taxane \u00b7 Vinca \u00b7 Maytansine Sites",
+    "priorityLabel": "Clinically Validated",
+    "priorityClass": "approved",
+    "description": "Clinically established cytoskeletal oncology targets spanning breast, ovarian, lung, and hematologic malignancies\u2014driven by \u03b2-tubulin stabilizers and plus-end destabilizing ADC warheads.",
     "hallmarks": [
-      "G2/M arrest (pH3+)",
-      "340 nm tubulin assay",
-      "ADC warhead potency"
+      "Taxane luminal pocket",
+      "Vinca / Maytansine cap",
+      "ADC payload class"
     ],
-    "medchemFocus": "Prioritize scaffolds active against P-gp/MDR1-overexpressing lines (like epothilones) or bearing clean conjugatable amines/hydroxyls for ADC payload development."
+    "medchemFocus": "Compare luminal M-loop stabilization (paclitaxel, epothilone B) against exposed plus-end longitudinal capping (vincristine, maytansine) and P-gp/MDR1 efflux evasion."
   },
   {
     "id": "dna-topo-panel",
@@ -750,17 +496,17 @@
     "subClassId": "mitotic-dna-payloads",
     "code": "TP",
     "isLatin": false,
-    "name": "DNA Damage & Topoisomerase Panel",
-    "clinicalCode": "\u03b3H2AX / pBR322 Relaxation + kDNA Decatenation",
-    "priorityLabel": "High NP Yield",
-    "priorityClass": "high",
-    "description": "Screens environmental extracts for interfacial Topoisomerase I and II cleavage-complex poisons (camptothecin/SN-38, podophyllotoxin/etoposide, anthracycline classes) while separating true enzyme poisons from nonspecific DNA intercalators.",
+    "name": "Topoisomerase-Targeted Solid & Myeloid Tumors",
+    "clinicalCode": "TOP1 & TOP2A/B Interfacial Poisons",
+    "priorityLabel": "Clinically Validated",
+    "priorityClass": "approved",
+    "description": "Nuclear DNA-topology targets validated across colorectal, breast, small-cell lung, testicular, and myeloid cancers\u2014and central to modern TOP1-payload ADCs (SN-38 / DXd class).",
     "hallmarks": [
-      "\u03b3H2AX DSB foci",
-      "Topo I vs. II gels",
-      "SN-38 / DXd ADC class"
+      "TOP1\u2013DNA nick trapping",
+      "TOP2\u03b1 vs. TOP2\u03b2 window",
+      "SN-38 / Etoposide"
     ],
-    "medchemFocus": "Counter-screen against ROS/redox quinones (\u00b1 N-acetylcysteine) and test cross-resistance in TOP1/TOP2A-deficient cells to confirm true interfacial poisoning."
+    "medchemFocus": "Inspect interfacial base-pair stacking at the DNA cleavage site, E-ring lactone stability in TOP1 poisons, and TOP2\u03b1 isoform selectivity to spare cardiac TOP2\u03b2."
   },
   {
     "id": "proteostasis-stress-panel",
@@ -768,17 +514,17 @@
     "subClassId": "proteostasis-epigenetic",
     "code": "PS",
     "isLatin": false,
-    "name": "Proteasome & Hsp90 Stress Panel",
-    "clinicalCode": "MM.1S Myeloma \u00b7 Ub-GFP & Hsp70-Luc Reporters",
-    "priorityLabel": "High NP Yield",
-    "priorityClass": "high",
-    "description": "Cell-based proteotoxic stress panel combining multiple myeloma sensitivity (proteasome addiction) with Ub-G76V-GFP and Hsp70-luciferase reporters\u2014capturing marine/soil \u03b2-lactones, epoxyketones, ansamycins, and resorcylic acid lactones.",
+    "name": "Proteasome & Chaperone-Addicted Malignancies",
+    "clinicalCode": "20S Proteasome \u03b25 \u00b7 Hsp90 ATPase",
+    "priorityLabel": "Clinically Validated",
+    "priorityClass": "approved",
+    "description": "High-secretory hematologic tumors (multiple myeloma, mantle cell lymphoma) and kinase-driven solid tumors critically dependent on 20S proteasome turnover and Hsp90 chaperone folding.",
     "hallmarks": [
-      "Ub-GFP accumulation",
-      "Hsp70 induction",
+      "Thr1 covalent \u03b25 trapping",
+      "Bergerat ATP pocket",
       "Bortezomib-R bypass"
     ],
-    "medchemFocus": "Test active fractions for \u03b25/\u03b22/\u03b21 pan-proteasome coverage (overcoming bortezomib resistance) and avoid reactive quinone hepatotoxicity (radicicol/non-quinone Hsp90 chemotypes)."
+    "medchemFocus": "Compare irreversible \u03b2-lactone/epoxyketone covalent chemistry at catalytic Thr1 (salinosporamide A, epoxomicin) and Bergerat-fold Asp93 water networks in Hsp90 (geldanamycin, radicicol)."
   },
   {
     "id": "chromatin-mtor-panel",
@@ -786,17 +532,17 @@
     "subClassId": "proteostasis-epigenetic",
     "code": "EP",
     "isLatin": false,
-    "name": "Chromatin (HDAC) & mTOR Axis Panel",
-    "clinicalCode": "Ac-H3K9 / Cellular HDAC + pS6K / Autophagy",
-    "priorityLabel": "Selective Modulators",
+    "name": "Epigenetic (HDAC) & mTOR-Driven Malignancies",
+    "clinicalCode": "Class I HDAC1/2 \u00b7 FKBP12\u2013mTOR FRB",
+    "priorityLabel": "Clinically Validated",
     "priorityClass": "approved",
-    "description": "Targets fungal/bacterial cyclic-peptide and hydroxamate HDAC inhibitors (romidepsin, trichostatin A) alongside polyketide macrocyclic molecular glues that recruit FKBP12 to block mTORC1 signaling without acute necrosis.",
+    "description": "Cutaneous/peripheral T-cell lymphomas and renal/breast/neuroendocrine tumors responsive to Class I HDAC chromatin remodeling and allosteric FKBP12\u2013mTORC1 molecular glues.",
     "hallmarks": [
-      "Hyper-acetylated H3",
-      "GSH-activated prodrugs",
+      "Zn\u00b2\u207a tubular channel",
+      "GSH-activated prodrug",
       "FKBP12 molecular glue"
     ],
-    "medchemFocus": "Evaluate Class I (HDAC1/2/3) selectivity over HDAC6/pan-HDAC to widen therapeutic window; for mTOR hits, verify FKBP12 dependency via FK506 competition."
+    "medchemFocus": "Examine the cap\u2013linker\u2013Zn\u00b2\u207a-binding architecture of macrocyclic HDAC inhibitors (romidepsin, trichostatin A) and the composite FKBP12\u2013rapamycin\u2013mTOR FRB ternary interface."
   },
   {
     "id": "p-falciparum",
@@ -805,16 +551,16 @@
     "code": "Pf",
     "isLatin": true,
     "name": "Plasmodium falciparum",
-    "clinicalCode": "Malaria \u00b7 3D7 (CQ-S) / Dd2 (MDR) Blood Stage",
+    "clinicalCode": "Malaria \u00b7 PfKelch13 \u00b7 Cyt bc1 \u00b7 PfDHODH",
     "priorityLabel": "WHO Critical",
     "priorityClass": "critical",
-    "description": "Lethal human malaria parasite with rising artemisinin partial resistance (PfKelch13 C580Y). Erythrocytic SYBR Green I viability screens run cleanly on crude plant, fungal, and bacterial extracts with unmatched NP historical ROI.",
+    "description": "Lethal human malaria parasite with rising artemisinin partial resistance (PfKelch13 C580Y). Validated targets span hemoglobin-derived heme activation, mitochondrial Cytochrome bc1, and parasite-selective PfDHODH.",
     "hallmarks": [
-      "SYBR Green I screen",
-      "yDHODH MoA diagnostic",
-      "RBC hemolysis gate"
+      "Fe\u00b2\u207a-heme activation",
+      "Cyt bc1 Qo pocket",
+      "PfDHODH ubiquinone tunnel"
     ],
-    "medchemFocus": "Prioritize fast-killing scaffolds active on both 3D7 and MDR Dd2/Kelch13-mutant lines with HepG2 Selectivity Index \u2265 10 (crude) or \u2265 50 (pure) and zero RBC lysis."
+    "medchemFocus": "Compare rapid ring-stage endoperoxide radical killing (artemisinin) with species-selective mitochondrial inhibitors (atovaquone, DSM265) and resistance mutations (K13 C580Y, CYTB Y268S)."
   },
   {
     "id": "kinetoplastids",
@@ -826,13 +572,13 @@
     "clinicalCode": "HAT \u00b7 Chagas (T. cruzi) \u00b7 Visceral Leishmaniasis",
     "priorityLabel": "WHO NTD Priority",
     "priorityClass": "high",
-    "description": "Kinetoplastid protozoan pathogens relying on parasite-specific trypanothione redox metabolism and structurally divergent 20S proteasomes. Bloodstream T. brucei resazurin assays provide rapid, extract-tolerant primary screening.",
+    "description": "Kinetoplastid protozoan pathogens possessing a structurally divergent 20S proteasome \u03b24/\u03b25 allosteric pocket and parasite-exclusive trypanothione redox metabolism.",
     "hallmarks": [
-      "T. brucei resazurin",
-      "L. donovani amastigote",
-      "Parasite-selective 20S"
+      "Parasite \u03b24/\u03b25 20S site",
+      "Anionic TryR cleft",
+      "Intracellular amastigote"
     ],
-    "medchemFocus": "Verify activity against intracellular amastigotes (not just extracellular promastigotes) with THP-1 macrophage host viability \u2265 85% and check TryR vs. human GR selectivity."
+    "medchemFocus": "Exploit parasite-specific \u03b24 Ile29/Phe24 contacts (>1,000\u00d7 over human 20S) and TryR's wide negatively charged spermidine-binding cleft absent in human glutathione reductase."
   },
   {
     "id": "c-elegans-nematodes",
@@ -840,17 +586,17 @@
     "subClassId": "helminths-nematodes",
     "code": "Ce",
     "isLatin": true,
-    "name": "C. elegans & Parasitic Nematodes",
-    "clinicalCode": "BSL-1 Surrogate \u00b7 N2 / bus-8 / avr-14;15;glc-1",
-    "priorityLabel": "Crude-Extract Ideal",
-    "priorityClass": "approved",
-    "description": "The premier BSL-1 whole-animal phenotypic screen for any academic NP lab. Captures invertebrate-selective ion-channel modulators (ivermectin, emodepside) and tubulin blockers with instant genetic MoA validation via mutant worm strains!",
+    "name": "Parasitic Nematodes (C. elegans Model)",
+    "clinicalCode": "Onchocerca \u00b7 Hookworm \u00b7 GluCl & \u03b2-Tubulin",
+    "priorityLabel": "WHO NTD Priority",
+    "priorityClass": "high",
+    "description": "Soil-transmitted helminths and filarial nematodes (modeled structurally and genetically in C. elegans) targeted via invertebrate-exclusive GluCl chloride channels and nematode \u03b2-tubulin.",
     "hallmarks": [
-      "BSL-1 benchtop screen",
-      "Pharyngeal pump assay",
-      "Mutant MoA genetics"
+      "GluCl M1\u2013M3 site",
+      "Nematode \u03b2-tubulin F200",
+      "Invertebrate selectivity"
     ],
-    "medchemFocus": "Always use heat-killed OP50 food so antibacterial extracts don't register as false anthelmintics; test cuticle-permeable bus-8 worms alongside WT N2 to detect polar active leads."
+    "medchemFocus": "Inspect the transmembrane M1\u2013M3 intersubunit cavity bound by ivermectin/moxidectin in C. elegans GluCl (3RIF) and the colchicine/benzimidazole intradimer pocket in \u03b2-tubulin."
   },
   {
     "id": "schistosoma",
@@ -859,16 +605,16 @@
     "code": "Sm",
     "isLatin": true,
     "name": "Schistosoma mansoni",
-    "clinicalCode": "Schistosomiasis \u00b7 NTS & Adult Flatworm",
+    "clinicalCode": "Schistosomiasis \u00b7 Sm.TRPM_PZQ & SmTGR",
     "priorityLabel": "WHO NTD Priority",
     "priorityClass": "high",
-    "description": "Blood fluke affecting >250 million people worldwide, currently reliant on a single drug (praziquantel) that lacks activity against juvenile worms. Newly transformed schistosomula (NTS) allow 96-well extract screening.",
+    "description": "Parasitic blood fluke affecting >250 million people worldwide, clinically treated via the flatworm Sm.TRPM_PZQ Ca\u00b2\u207a channel (praziquantel) with SmTGR and endoperoxides targeting juvenile worms.",
     "hallmarks": [
-      "NTS motility screen",
-      "Juvenile worm gap",
-      "SmTGR redox & TRPM"
+      "Sm.TRPM_PZQ Ca\u00b2\u207a channel",
+      "SmTGR seleno-reductase",
+      "Juvenile stage gap"
     ],
-    "medchemFocus": "Seek natural-product scaffolds active against BOTH juvenile schistosomula and adult worms (closing praziquantel's major clinical gap) while maintaining high mammalian SI."
+    "medchemFocus": "Compare (R)-praziquantel's stereospecific transmembrane binding in Sm.TRPM_PZQ with juvenile-active artemether and SmTGR thiol-redox active-site architecture."
   }
 ];
 
@@ -1117,12 +863,7 @@
         "sar": "1,3-Thiazole pyridinium C3 tail binds the PBP2a allosteric pocket, triggering active-site gate opening in MRSA.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Cephalosporin core (Acremonium chrysogenum)",
-        "formula": "C22H21N8O8PS4",
-        "exactMass": 684.0103,
-        "mhPlus": 685.0176,
-        "mhMinus": 683.003,
-        "ionLabel": "[M+H]+"
+        "producer": "Cephalosporin core (Acremonium chrysogenum)"
       },
       {
         "id": "meropenem",
@@ -1139,12 +880,7 @@
         "sar": "Trans-6\u03b1-hydroxyethyl blocks ESBL/AmpC deacylation; potent Gram-negative PBP2/PBP3 inhibitor.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Thienamycin lineage (Streptomyces cattleya)",
-        "formula": "C17H25N3O5S",
-        "exactMass": 383.1515,
-        "mhPlus": 384.1588,
-        "mhMinus": 382.1442,
-        "ionLabel": "[M+H]+"
+        "producer": "Thienamycin lineage (Streptomyces cattleya)"
       },
       {
         "id": "cefiderocol",
@@ -1161,12 +897,7 @@
         "sar": "Chloro-catechol chelates Fe\u00b3\u207a to hijack TonB-dependent iron uptake across CRAB and P. aeruginosa outer membranes.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Cephalosporin core + catechol siderophore",
-        "formula": "C30H34ClN7O10S2",
-        "exactMass": 751.1497,
-        "mhPlus": 752.157,
-        "mhMinus": 750.1424,
-        "ionLabel": "[M+H]+"
+        "producer": "Cephalosporin core + catechol siderophore"
       }
     ],
     "literature": [
@@ -1186,12 +917,7 @@
         "doi": "10.1093/cid/ciz826",
         "takeaway": "Medicinal chemistry optimization of the catechol siderophore overcoming Gram-negative porin loss and carbapenemases."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell MIC/zone assay against MRSA/ESKAPE paired with \u03b2-lactam-hypersensitive E. coli or B. subtilis; confirm PBP binding via Bocillin-FL fluorescent gel competition.",
-    "moaDiagnostic": "Rapid spheroplast (PBP2) or filamentous (PBP3) morphology by phase-contrast microscopy + B. subtilis PliaI cell-wall stress reporter induction.",
-    "rediscoveryAlert": "Natural penicillins, cephalosporins, carbapenems (thienamycin), and monobactams are frequent soil actinomycete/fungal hits \u2014 test sensitivity to exogenous \u03b2-lactamase (penicillinase) to flag known \u03b2-lactams immediately!"
+    ]
   },
   {
     "id": "mura",
@@ -1244,12 +970,7 @@
         "sar": "Compact PEP mimic covalently modifying catalytic Cys115 in the closed MurA-UNAG complex.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Streptomyces fradiae / Pseudomonas syringae",
-        "formula": "C3H7O4P",
-        "exactMass": 138.0082,
-        "mhPlus": 139.0155,
-        "mhMinus": 137.0009,
-        "ionLabel": "[M+H]+"
+        "producer": "Streptomyces fradiae / Pseudomonas syringae"
       },
       {
         "id": "terreic_acid",
@@ -1266,12 +987,7 @@
         "sar": "Non-phosphonate covalent MurA tool compound demonstrating GlpT/UhpT-independent Cys115 engagement.",
         "npOrigin": "fungus",
         "npOriginLabel": "NP \u00b7 Fungus",
-        "producer": "Aspergillus terreus",
-        "formula": "C7H6O4",
-        "exactMass": 154.0266,
-        "mhPlus": 155.0339,
-        "mhMinus": 153.0193,
-        "ionLabel": "[M+H]+"
+        "producer": "Aspergillus terreus"
       }
     ],
     "literature": [
@@ -1291,12 +1007,7 @@
         "doi": "10.1101/cshperspect.a025262",
         "takeaway": "Comprehensive review of MurA targeting, transporter mutations, and FosA/FosB resistance."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Whole-cell fosfomycin-hypersensitive screen (with glucose-6-phosphate for GlpT uptake) or purified MurA Pi-release assay (Malachite Green) on SPE fractions.",
-    "moaDiagnostic": "Overexpression of murA confers \u22658\u00d7 MIC resistance; UDP-MurNAc-pentapeptide depletion + fosfomycin-resistant MurA C115D mutant confirms active-site Cys115 covalent capture.",
-    "rediscoveryAlert": "Fosfomycin (m/z 139.02, very polar) and fungal epoxyquinones (terreic acid, m/z 155.03) \u2014 check DTT reactivity to separate selective MurA covalent inhibitors from nonspecific quinones."
+    ]
   },
   {
     "id": "lipid-ii",
@@ -1339,12 +1050,7 @@
         "sar": "Forms five H-bonds with D-Ala-D-Ala on Lipid II, sterically blocking transglycosylation and crosslinking.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Amycolatopsis orientalis",
-        "formula": "C66H75Cl2N9O24",
-        "exactMass": 1447.4302,
-        "mhPlus": 1448.4375,
-        "mhMinus": 1446.4229,
-        "ionLabel": "[M+H]+"
+        "producer": "Amycolatopsis orientalis"
       },
       {
         "id": "teixobactin",
@@ -1361,12 +1067,7 @@
         "sar": "Clamps the invariant pyrophosphate-sugar moiety of Lipid II/III and assembles membrane-damaging fibrils with zero detectable resistance.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Eleftheria terrae (uncultured soil \u03b2-proteobacterium)",
-        "formula": "C58H95N15O15",
-        "exactMass": 1241.7132,
-        "mhPlus": 1242.7205,
-        "mhMinus": 1240.7059,
-        "ionLabel": "[M+H]+"
+        "producer": "Eleftheria terrae (uncultured soil \u03b2-proteobacterium)"
       }
     ],
     "literature": [
@@ -1386,12 +1087,7 @@
         "doi": "10.1038/s41586-022-05019-y",
         "takeaway": "Solid-state NMR elucidating supramolecular teixobactin-Lipid II sheet formation."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell Gram+ screen against MSSA/MRSA/VRE (including uncultured soil bacteria via iChip/OSMAC) \u2014 Lipid II is extracellular on Gram+, making it one of the highest-yield targets for crude NP extracts!",
-    "moaDiagnostic": "Exogenous Lipid II antagonism assay (adding purified Lipid II abolishes antibacterial zone/MIC) + intracellular UDP-MurNAc-pentapeptide accumulation by LC-MS.",
-    "rediscoveryAlert": "Glycopeptides (vancomycin m/z 1449.43, teicoplanin), lantibiotics (nisin), ramoplanin, and bacitracin \u2014 check D-Ala-D-Ala antagonism vs. VRE activity to distinguish pyrophosphate binders (teixobactin-like) from classic glycopeptides."
+    ]
   },
   {
     "id": "beta-lactamases",
@@ -1441,12 +1137,7 @@
         "sar": "Strained bridged urea reversibly carbamylates Ser70 across KPC, AmpC, and OXA-48.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic diazabicyclooctane (DBO)",
-        "formula": "C7H11N3O6S",
-        "exactMass": 265.0369,
-        "mhPlus": 266.0441,
-        "mhMinus": 264.0296,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic diazabicyclooctane (DBO)"
       },
       {
         "id": "durlobactam",
@@ -1463,12 +1154,7 @@
         "sar": "Endocyclic double bond + C3-methyl unlock nanomolar CRAB Class D OXA-23/24/58 inhibition.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic unsaturated DBO",
-        "formula": "C8H11N3O6S",
-        "exactMass": 277.0369,
-        "mhPlus": 278.0441,
-        "mhMinus": 276.0296,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic unsaturated DBO"
       },
       {
         "id": "vaborbactam",
@@ -1485,12 +1171,7 @@
         "sar": "Electrophilic boron forms a reversible covalent tetrahedral transition-state adduct with KPC Ser70.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic cyclic boronate",
-        "formula": "C12H16BNO5S",
-        "exactMass": 297.0842,
-        "mhPlus": 298.0915,
-        "mhMinus": 296.0769,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic cyclic boronate"
       }
     ],
     "literature": [
@@ -1510,12 +1191,7 @@
         "doi": "10.1038/nmicrobiol.2017.104",
         "takeaway": "Structure-based design of durlobactam achieving nanomolar Class D OXA carbapenemase inhibition."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Potentiation / Resistance-Breaker Screen! Screen crude extracts at sub-MIC in combination with meropenem or ampicillin against KPC/NDM-1/AmpC-producing strains, plus colorimetric nitrocefin hydrolysis assay (490 nm).",
-    "moaDiagnostic": "Extract shows zero standalone MIC but lowers meropenem/ceftazidime MIC \u22658\u00d7 in \u03b2-lactamase+ strains; confirm direct enzyme inhibition via nitrocefin IC50 (and check EDTA/Zn\u00b2\u207a for metallo-\u03b2-lactamases like NDM-1).",
-    "rediscoveryAlert": "Clavulanic acid (m/z 200.06, Streptomyces clavuligerus), olivanic acids, and fungal aspergillomarasmine A (m/z 308.11, potent NDM-1 Zn\u00b2\u207a chelator!)."
+    ]
   },
   {
     "id": "lpxc",
@@ -1564,12 +1240,7 @@
         "sar": "First-in-class clinical LpxC inhibitor; sub-nanomolar P. aeruginosa potency with terminal primary amine.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic hydroxamate LpxC inhibitor",
-        "formula": "C22H22N4O3",
-        "exactMass": 390.1692,
-        "mhPlus": 391.1765,
-        "mhMinus": 389.1619,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic hydroxamate LpxC inhibitor"
       },
       {
         "id": "chir090",
@@ -1586,12 +1257,7 @@
         "sar": "Slow, tight-binding picomolar LpxC probe filling the hydrophobic Lipid A acyl tunnel.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic biphenyl-acetylene hydroxamate",
-        "formula": "C24H27N3O5",
-        "exactMass": 437.1951,
-        "mhPlus": 438.2023,
-        "mhMinus": 436.1878,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic biphenyl-acetylene hydroxamate"
       },
       {
         "id": "lpc058",
@@ -1608,12 +1274,7 @@
         "sar": "Difluoromethyl headgroup expands picomolar Gram-negative coverage to A. baumannii and P. aeruginosa.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic difluoromethyl-threonine hydroxamate",
-        "formula": "C22H19F2N3O4",
-        "exactMass": 427.1344,
-        "mhPlus": 428.1416,
-        "mhMinus": 426.1271,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic difluoromethyl-threonine hydroxamate"
       }
     ],
     "literature": [
@@ -1633,12 +1294,7 @@
         "doi": "10.1021/bi700802r",
         "takeaway": "Structural blueprint detailing catalytic Zn\u00b2\u207a chelation and hydrophobic tunnel complementarity."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "E. coli \u0394tolC / P. aeruginosa \u0394mexAB whole-cell screen or fluorescamine-based purified LpxC deacetylase assay on pre-fractionated extracts (add 0.01% Triton X-100).",
-    "moaDiagnostic": "Sensitization to rifampicin/vancomycin (OM defect) + suppression by fabZ mutations + rapid rescue by exogenous LpxC overexpression.",
-    "rediscoveryAlert": "Nonspecific metal chelators (siderophores, hydroxamates, catechols) can inhibit Zn\u00b2\u207a-dependent LpxC in vitro \u2014 always verify Zn\u00b2\u207a selectivity over human MMPs and whole-cell target engagement."
+    ]
   },
   {
     "id": "lptb2fgc",
@@ -1687,12 +1343,7 @@
         "sar": "First new CRAB antibiotic class in 50+ years; locks LPS inside Acinetobacter LptB2FGC, bypassing all \u03b2-lactamases.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic tethered macrocyclic peptide",
-        "formula": "C43H50N8O5S",
-        "exactMass": 790.3625,
-        "mhPlus": 791.3698,
-        "mhMinus": 789.3552,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic tethered macrocyclic peptide"
       }
     ],
     "literature": [
@@ -1712,12 +1363,7 @@
         "doi": "10.1038/s41586-023-06799-7",
         "takeaway": "Cryo-EM structures (8Q9T/8Q9U) proving composite recognition of LptB2FGC + bound LPS."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell Acinetobacter baumannii (CRAB) or E. coli lptD4213 phenotypic screen \u2014 uniquely bypasses cytoplasmic accumulation barriers for macrocyclic NP scaffolds.",
-    "moaDiagnostic": "Intracellular LPS accumulation (EM membrane stacks), \u03c3E envelope stress induction, and resistance mutations mapping strictly to lptF/lptG/lptB by WGS.",
-    "rediscoveryAlert": "Macrocyclic peptides from actinomycetes/myxobacteria can mimic polymyxins \u2014 verify lack of rapid membrane lysis (SYTOX Green) and species-specific LPS-transport signature."
+    ]
   },
   {
     "id": "bama",
@@ -1766,12 +1412,7 @@
         "sar": "Fused Trp1\u2013O\u2013Trp3 ether and Trp3\u2013C\u2013Lys5 C\u2013C rings rigidify the peptide into a \u03b2-strand mimetic locking BamA shut.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Photorhabdus khanii (nematode gut symbiont RiPP)",
-        "formula": "C47H55N11O12",
-        "exactMass": 965.4032,
-        "mhPlus": 966.4104,
-        "mhMinus": 964.3959,
-        "ionLabel": "[M+H]+"
+        "producer": "Photorhabdus khanii (nematode gut symbiont RiPP)"
       },
       {
         "id": "mrl494",
@@ -1788,12 +1429,7 @@
         "sar": "Synthetic non-peptide small molecule demonstrating extracellular BamA inhibition and outer-membrane disruption.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic BamA outer-membrane probe",
-        "formula": "C26H35FN16O2",
-        "exactMass": 622.3113,
-        "mhPlus": 623.3186,
-        "mhMinus": 621.304,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic BamA outer-membrane probe"
       }
     ],
     "literature": [
@@ -1813,12 +1449,7 @@
         "doi": "10.1038/s41586-021-03455-w",
         "takeaway": "Cryo-EM and X-ray structures (7NRE/7NRI) of darobactin bound to the BamA lateral gate."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Surface-exposed Gram-negative target! Ideal for crude microbial extracts (especially Photorhabdus / Xenorhabdus / soil bacteria) because large RiPP/macrocyclic NPs do NOT need to cross the outer membrane!",
-    "moaDiagnostic": "Rapid outer-membrane blebbing & lysis without inner-membrane detergent disruption; WGS of resistant E. coli/P. aeruginosa isolates maps directly to bamA \u03b21-strand lateral gate.",
-    "rediscoveryAlert": "Check against darobactin A (m/z 966.41, bicyclic heptapeptide) and dynobactins via MS/MS neutral-loss networking and antiSMASH RiPP BGC prediction."
+    ]
   },
   {
     "id": "dna-gyrase",
@@ -1872,12 +1503,7 @@
         "sar": "C3/C4 keto-acid chelates Mg\u00b2\u207a to form a water-metal ion bridge stabilizing GyrA-DNA breaks.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic fluoroquinolone",
-        "formula": "C17H18FN3O3",
-        "exactMass": 331.1332,
-        "mhPlus": 332.1405,
-        "mhMinus": 330.1259,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic fluoroquinolone"
       },
       {
         "id": "gepotidacin",
@@ -1894,12 +1520,7 @@
         "sar": "First-in-class NBTI intercalating DNA while binding the GyrA dimer pocket, completely bypassing FQ resistance.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic triazaacenaphthylene (NBTI)",
-        "formula": "C24H28N6O3",
-        "exactMass": 448.2223,
-        "mhPlus": 449.2296,
-        "mhMinus": 447.215,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic triazaacenaphthylene (NBTI)"
       },
       {
         "id": "spr719",
@@ -1916,12 +1537,7 @@
         "sar": "Competitively inhibits GyrB/ParE ATP hydrolysis via an ethyl-urea H-bond network to conserved Asp73.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic aminobenzimidazole (GyrB)",
-        "formula": "C21H25FN6O3",
-        "exactMass": 428.1972,
-        "mhPlus": 429.2045,
-        "mhMinus": 427.1899,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic aminobenzimidazole (GyrB)"
       }
     ],
     "literature": [
@@ -1941,12 +1557,7 @@
         "doi": "10.1021/acsinfecdis.9b00001",
         "takeaway": "Demonstrates balanced dual Gyrase/Topo IV inhibition overcoming QRDR resistance."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell bacterial screen + E. coli / B. subtilis PrecA-lux SOS DNA-damage reporter (works directly on crude extracts and fractions!) followed by plasmid supercoiling gel.",
-    "moaDiagnostic": "Strong SOS (recA/sulA) reporter activation + elongated filamentous cells in BCP microscopy; distinguish GyrA cleavage poisons from GyrB ATPase inhibitors (novobiocin-like) by DNA cleavage vs. supercoiling gels.",
-    "rediscoveryAlert": "Aminocoumarins (novobiocin m/z 613.24, coumermycin from Streptomyces), albicidin (m/z 843.25), and DNA intercalators (actinomycin D, echinomycin) \u2014 counter-screen for mammalian Topo II/cytotoxicity."
+    ]
   },
   {
     "id": "topo-iv",
@@ -1999,12 +1610,7 @@
         "sar": "Neutral C7 hydroxyazetidine confers uncharged state at acidic pH for boosted intracellular MRSA accumulation.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic anionic fluoroquinolone",
-        "formula": "C18H12ClF3N4O4",
-        "exactMass": 440.0499,
-        "mhPlus": 441.0572,
-        "mhMinus": 439.0426,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic anionic fluoroquinolone"
       },
       {
         "id": "zoliflodacin",
@@ -2021,12 +1627,7 @@
         "sar": "Binds GyrB/ParE TOPRIM domain in cleaved DNA complexes\u2014orthogonal to fluoroquinolone resistance.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic spiropyrimidinetrione",
-        "formula": "C22H22FN5O7",
-        "exactMass": 487.1503,
-        "mhPlus": 488.1576,
-        "mhMinus": 486.143,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic spiropyrimidinetrione"
       }
     ],
     "literature": [
@@ -2046,12 +1647,7 @@
         "doi": "10.1128/AAC.00523-15",
         "takeaway": "Demonstrates non-cross-resistant GyrB/ParE cleavage-complex stabilization."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Gram-positive whole-cell screen (S. aureus / E. faecium) paired with kDNA decatenation biochemical assay on semi-purified fractions.",
-    "moaDiagnostic": "Chromosome-segregation failure ('par' nucleoid partitioning phenotype in DAPI-stained BCP microscopy) + cross-resistance check against ciprofloxacin-resistant gyrA/parC double mutants.",
-    "rediscoveryAlert": "Distinguish true bacterial Topo IV inhibitors from broad eukaryotic Topo II poisons (epipodophyllotoxins, anthracyclines) using HepG2 cytotoxicity SI."
+    ]
   },
   {
     "id": "50s-ptc",
@@ -2096,12 +1692,7 @@
         "sar": "Fluorophenyl B-ring stacks against 23S rRNA while S-C5-acetamidomethyl anchors in the A-site PTC.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic oxazolidinone",
-        "formula": "C16H20FN3O4",
-        "exactMass": 337.1438,
-        "mhPlus": 338.1511,
-        "mhMinus": 336.1365,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic oxazolidinone"
       },
       {
         "id": "tedizolid",
@@ -2118,12 +1709,7 @@
         "sar": "Pyridine-tetrazole C/D rings add two H-bonds while compact C5-CH2OH overcomes cfr-resistant MRSA.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic 2nd-gen oxazolidinone",
-        "formula": "C17H15FN6O3",
-        "exactMass": 370.119,
-        "mhPlus": 371.1262,
-        "mhMinus": 369.1117,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic 2nd-gen oxazolidinone"
       },
       {
         "id": "lefamulin",
@@ -2140,12 +1726,7 @@
         "sar": "Tricyclic mutilin occupies the P-site while C14 side chain extends into the A-site with low cross-resistance.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Pleuromutilin (Clitopilus passeckerianus fungus)",
-        "formula": "C28H45NO5S",
-        "exactMass": 507.3018,
-        "mhPlus": 508.3091,
-        "mhMinus": 506.2946,
-        "ionLabel": "[M+H]+"
+        "producer": "Pleuromutilin (Clitopilus passeckerianus fungus)"
       }
     ],
     "literature": [
@@ -2165,12 +1746,7 @@
         "doi": "10.1128/AAC.00763-10",
         "takeaway": "SAR demonstrating how C/D-ring extension and C5-CH2OH restore activity against cfr-positive MRSA."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Classic high-yield crude-extract target! Whole-cell Gram+ / E. coli \u0394tolC screen paired with B. subtilis PbmrCD / translational-arrest reporter and in vitro E. coli S30 cell-free luciferase translation assay.",
-    "moaDiagnostic": "Selective inhibition of [\u00b3H]-leucine protein synthesis (MMS assay) with intact DNA/RNA synthesis + bacteriostatic time-kill + BCP condensed nucleoid rings.",
-    "rediscoveryAlert": "Major bacterial/fungal rediscoveries: macrolides (erythromycin m/z 734.47), chloramphenicol (m/z 323.02), lincosamides, streptogramins, and fungal pleuromutilins (m/z 379.25) \u2014 dereplicate by GNPS/NPAtlas early!"
+    ]
   },
   {
     "id": "30s-decoding",
@@ -2223,12 +1799,7 @@
         "sar": "C7-fluoro and C9-pyrrolidinoacetamido boost 30S affinity 10-fold and evade Tet(M) & efflux.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Tetracycline lineage (Streptomyces aureofaciens)",
-        "formula": "C27H31FN4O8",
-        "exactMass": 558.2126,
-        "mhPlus": 559.2199,
-        "mhMinus": 557.2053,
-        "ionLabel": "[M+H]+"
+        "producer": "Tetracycline lineage (Streptomyces aureofaciens)"
       },
       {
         "id": "plazomicin",
@@ -2245,12 +1816,7 @@
         "sar": "Sisomicin engineered with N1-HABA and N6\u2032-hydroxyethyl blocking clinically prevalent AMEs.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Sisomicin (Micromonospora inyoensis)",
-        "formula": "C25H48N6O10",
-        "exactMass": 592.3432,
-        "mhPlus": 593.3505,
-        "mhMinus": 591.3359,
-        "ionLabel": "[M+H]+"
+        "producer": "Sisomicin (Micromonospora inyoensis)"
       },
       {
         "id": "omadacycline",
@@ -2267,12 +1833,7 @@
         "sar": "C9-neopentylaminomethyl enables oral bioavailability alongside MRSA, VRE, and CRE coverage.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Minocycline / tetracycline lineage (Streptomyces)",
-        "formula": "C29H40N4O7",
-        "exactMass": 556.2897,
-        "mhPlus": 557.297,
-        "mhMinus": 555.2824,
-        "ionLabel": "[M+H]+"
+        "producer": "Minocycline / tetracycline lineage (Streptomyces)"
       }
     ],
     "literature": [
@@ -2292,12 +1853,7 @@
         "doi": "10.1101/cshperspect.a027029",
         "takeaway": "Structure-guided engineering of plazomicin overcoming enzymatic aminoglycoside resistance."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell ESKAPE + E. coli \u0394tolC screen; run parallel resistance check on rpsL / tetM / AME-expressing strains to spot novel binding sites vs. known tetracyclines/aminoglycosides.",
-    "moaDiagnostic": "Protein synthesis arrest (S30 cell-free translation) + translational miscoding reporter (dual-luciferase readthrough distinguishes aminoglycoside-like decoding errors from tetracycline A-site blockade).",
-    "rediscoveryAlert": "Tetracyclines (m/z 445.16, yellow UV 360 nm) and aminoglycosides (streptomycin m/z 582.27, gentamicin, kanamycin) are among the top 5 most frequently rediscovered soil actinomycete antibiotics!"
+    ]
   },
   {
     "id": "leurs",
@@ -2345,12 +1901,7 @@
         "sar": "Forms covalent OBORT boron-tRNA adduct in LeuRS editing site; compact primary amine drives Gram-negative entry.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic benzoxaborole",
-        "formula": "C11H16BNO4",
-        "exactMass": 237.1172,
-        "mhPlus": 238.1245,
-        "mhMinus": 236.11,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic benzoxaborole"
       }
     ],
     "literature": [
@@ -2370,12 +1921,7 @@
         "doi": "10.1126/science.1142189",
         "takeaway": "Original mechanistic discovery of the OBORT oxaborole tRNA-trapping mechanism."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Whole-cell screen + E. coli \u0394tolC paired with LeuRS aminoacylation enzyme assay on fractions; supplement with exogenous L-leucine or norvaline to probe editing-domain engagement.",
-    "moaDiagnostic": "Stringent response (ppGpp) induction + rapid resistance mutations mapping to leuS editing domain (note high spontaneous resistance frequency unless dual-targeted).",
-    "rediscoveryAlert": "Check for known tRNA-synthetase NPs (mupirocin/IleRS m/z 501.31, borrelidin/ThrRS m/z 490.32, indolmycin/TrpRS) via LC-HRMS."
+    ]
   },
   {
     "id": "rnap",
@@ -2428,12 +1974,7 @@
         "sar": "C1/C8/C21/C23 hydroxyls anchor in RpoB to sterically block RNA elongation; premier biofilm penetrant.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Rifamycin B (Amycolatopsis rifamycinica)",
-        "formula": "C43H58N4O12",
-        "exactMass": 822.4051,
-        "mhPlus": 823.4124,
-        "mhMinus": 821.3978,
-        "ionLabel": "[M+H]+"
+        "producer": "Rifamycin B (Amycolatopsis rifamycinica)"
       },
       {
         "id": "fidaxomicin",
@@ -2450,12 +1991,7 @@
         "sar": "Locks the RNAP clamp switch region outside the rifampicin pocket\u2014no cross-resistance with rpoB mutants.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Dactylosporangium aurantiacum",
-        "formula": "C52H74Cl2O18",
-        "exactMass": 1056.4252,
-        "mhPlus": 1057.4325,
-        "mhMinus": 1055.4179,
-        "ionLabel": "[M+H]+"
+        "producer": "Dactylosporangium aurantiacum"
       }
     ],
     "literature": [
@@ -2475,12 +2011,7 @@
         "doi": "10.1016/j.molcel.2018.02.026",
         "takeaway": "Cryo-EM structure (6FBV) validating the RNAP clamp switch region."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell Gram+ / M. smegmatis / E. coli \u0394tolC screen \u2014 RNAP is a premier NP target (rifamycins, fidaxomicin, myxopyronin, corallopyronin, streptolydigin) with clean crude-extract signal!",
-    "moaDiagnostic": "Immediate shutoff of [\u00b3H]-uridine RNA synthesis (MMS) + activity check on rifampicin-resistant rpoB S531L mutant (retaining potency signals a novel switch-region/clamp binder like fidaxomicin!).",
-    "rediscoveryAlert": "Rifamycin B/SV (m/z 756/698, red-orange UV), streptolydigin (m/z 601.31), and fidaxomicin/lipiarmycin (m/z 1057.41) \u2014 always test against a rifampicin-R rpoB mutant first!"
+    ]
   },
   {
     "id": "dhfr",
@@ -2533,12 +2064,7 @@
         "sar": "Compact orally bioavailable bacterial DHFR inhibitor synergizing with sulfamethoxazole.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic diaminopyrimidine",
-        "formula": "C14H18N4O3",
-        "exactMass": 290.1379,
-        "mhPlus": 291.1452,
-        "mhMinus": 289.1306,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic diaminopyrimidine"
       },
       {
         "id": "iclaprim",
@@ -2555,12 +2081,7 @@
         "sar": "Cyclopropyl-chromene establishes hydrophobic contacts restoring nanomolar potency against F98Y MRSA.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic chromene diaminopyrimidine",
-        "formula": "C19H22N4O3",
-        "exactMass": 354.1692,
-        "mhPlus": 355.1765,
-        "mhMinus": 353.1619,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic chromene diaminopyrimidine"
       }
     ],
     "literature": [
@@ -2580,12 +2101,7 @@
         "doi": "10.1016/j.bcp.2005.10.052",
         "takeaway": "Medicinal chemistry overview of bacterial vs human DHFR selectivity."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Minimal-media (M9/Davis) whole-cell bacterial screen vs. thymidine-supplemented media! Crude extracts targeting folate metabolism show dramatic activity in defined media that vanishes upon thymidine addition.",
-    "moaDiagnostic": "Exogenous thymidine (50 \u00b5g/mL) rescue completely reverses MIC (classic 'thymineless death' diagnostic) + synergy with sulfamethoxazole.",
-    "rediscoveryAlert": "Folate-pathway hits are uncommon in crude NPs compared to ribosome/wall hits, making thymidine-rescued extracts high priority \u2014 counter-screen human DHFR for selectivity."
+    ]
   },
   {
     "id": "fabi",
@@ -2638,12 +2154,7 @@
         "sar": "Picomolar S. aureus-selective FabI inhibitor sparing the gut microbiome (dosed as phosphonooxymethyl prodrug).",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic FabI inhibitor",
-        "formula": "C22H21N3O3",
-        "exactMass": 375.1583,
-        "mhPlus": 376.1656,
-        "mhMinus": 374.151,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic FabI inhibitor"
       },
       {
         "id": "cg400549",
@@ -2660,12 +2171,7 @@
         "sar": "2-Pyridone mimics triclosan H-bonding with superior metabolic stability and oral anti-MRSA activity.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic 2-pyridone FabI inhibitor",
-        "formula": "C19H20N2O2S",
-        "exactMass": 340.1245,
-        "mhPlus": 341.1318,
-        "mhMinus": 339.1173,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic 2-pyridone FabI inhibitor"
       }
     ],
     "literature": [
@@ -2685,12 +2191,7 @@
         "doi": "10.1016/j.bbalip.2016.09.014",
         "takeaway": "Essential guide mapping FabI vs FabK/FabV essentiality across ESKAPE pathogens."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "S. aureus whole-cell screen \u00b1 exogenous fatty acid supplementation (oleic/branched-chain fatty acids + Tween 80) + purified FabI NADH-oxidation assay (340 nm) on fractions.",
-    "moaDiagnostic": "Exogenous fatty-acid bypass (especially in S. aureus acc/fab mutants) + selective [\u00b9\u2074C]-acetate lipid synthesis shutdown; note E. faecium can bypass FAS-II using host serum fatty acids!",
-    "rediscoveryAlert": "Platensimycin (m/z 442.19, Streptomyces platensis \u2014 FabF), platencin, cerulenin (m/z 224.13, fungal FabB/F), and triclosan lab-contaminant carryover!"
+    ]
   },
   {
     "id": "pg-membrane",
@@ -2733,12 +2234,7 @@
         "sar": "Ca\u00b2\u207a binding triggers oligomerization and tripartite PG/Lipid II targeting at the division septum.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Streptomyces roseosporus",
-        "formula": "C72H101N17O26",
-        "exactMass": 1619.7104,
-        "mhPlus": 1620.7176,
-        "mhMinus": 1618.7031,
-        "ionLabel": "[M+H]+"
+        "producer": "Streptomyces roseosporus"
       }
     ],
     "literature": [
@@ -2750,12 +2246,7 @@
         "doi": "10.1038/s41467-020-15257-1",
         "takeaway": "Proved stoichiometric tripartite complex formation between daptomycin, PG, and Lipid II."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell Gram+ screen supplemented with physiological 50 mg/L Ca\u00b2\u207a (critical \u2014 Ca\u00b2\u207a-dependent lipopeptides like daptomycin and malacidins are INACTIVE in standard low-Ca\u00b2\u207a broth!).",
-    "moaDiagnostic": "Ca\u00b2\u207a-dependent MIC shift (\u226516\u00d7 more potent with 50 mg/L Ca\u00b2\u207a) + DiSC3(5) depolarization WITHOUT rapid RBC hemolysis (separates selective PG-binders from lytic surfactins).",
-    "rediscoveryAlert": "Bacillus surfactins/iturins (lytic, Ca\u00b2\u207a-independent) and known Streptomyces lipopeptides (daptomycin m/z 1620.72, friulimicin, laspartomycin)."
+    ]
   },
   {
     "id": "lepb",
@@ -2806,12 +2297,7 @@
         "sar": "Re-engineered macrocyclic biaryl arylomycin adding a Ser90-reactive nitrile and cationic amines for broad ESKAPE killing.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Arylomycin A-C16 (Streptomyces sp. T\u00fc 6075)",
-        "formula": "C47H59N11O7",
-        "exactMass": 889.4599,
-        "mhPlus": 890.4672,
-        "mhMinus": 888.4526,
-        "ionLabel": "[M+H]+"
+        "producer": "Arylomycin A-C16 (Streptomyces sp. T\u00fc 6075)"
       }
     ],
     "literature": [
@@ -2823,12 +2309,7 @@
         "doi": "10.1038/s41586-018-0483-6",
         "takeaway": "Landmark Genentech study showing how rational OM engineering created broad-spectrum G0775 (PDB 6B88)."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Whole-cell S. aureus / E. coli \u0394tolC screen paired with fluorogenic FRET peptide-cleavage LepB assay on semi-purified fractions.",
-    "moaDiagnostic": "Accumulation of unprocessed pre-proteins in inner membrane + resistance mutations in lepB (or derepressed arylomycin-sensitive P29S LepB strain).",
-    "rediscoveryAlert": "Arylomycin family (Streptomyces, m/z 825\u2013869, biaryl-bridged lipohexapeptides) \u2014 check whether extract overcomes the natural Pro29 resistance residue present in WT E. coli/P. aeruginosa."
+    ]
   },
   {
     "id": "lps-lipid-a",
@@ -2875,12 +2356,7 @@
         "sar": "\u03b2-Branched aminomethyl-chlorophenyl N-terminus slashes nephrotoxicity while keeping potent CRAB/CRE killing.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Polymyxin B lineage (Paenibacillus polymyxa)",
-        "formula": "C52H82ClN15O12",
-        "exactMass": 1143.5956,
-        "mhPlus": 1144.6029,
-        "mhMinus": 1142.5883,
-        "ionLabel": "[M+H]+"
+        "producer": "Polymyxin B lineage (Paenibacillus polymyxa)"
       }
     ],
     "literature": [
@@ -2892,12 +2368,7 @@
         "doi": "10.1021/acsinfecdis.9b00217",
         "takeaway": "Structure-toxicity optimization decoupling Gram-negative potency from polymyxin nephrotoxicity."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell Gram-negative screen (K. pneumoniae, A. baumannii, P. aeruginosa) paired with polymyxin-resistant mcr-1 strain to spot novel Lipid-A binders that bypass phosphoethanolamine modification.",
-    "moaDiagnostic": "NPN (1-N-phenylnaphthylamine) outer-membrane permeabilization fluorescence + antagonism by exogenous LPS or 5 mM Mg\u00b2\u207a.",
-    "rediscoveryAlert": "Polymyxin B/E (colistin) and octapeptins from Paenibacillus/Bacillus are ubiquitous Gram\u2212 crude-extract hits \u2014 check multiply charged [M+2H]\u00b2\u207a/[M+3H]\u00b3\u207a ions and renal HK-2 toxicity early!"
+    ]
   },
   {
     "id": "fks1-glucan",
@@ -2947,12 +2418,7 @@
         "sar": "First-in-class orally bioavailable enfumafungin-derived Fks1 inhibitor active against many echinocandin-resistant C. auris and C. albicans.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Enfumafungin (Hormonema / Kabatina endophytic fungus)",
-        "formula": "C44H67N5O4",
-        "exactMass": 729.5193,
-        "mhPlus": 730.5266,
-        "mhMinus": 728.512,
-        "ionLabel": "[M+H]+"
+        "producer": "Enfumafungin (Hormonema / Kabatina endophytic fungus)"
       },
       {
         "id": "rezafungin",
@@ -2969,12 +2435,7 @@
         "sar": "Choline-ether modification at C5 ornithine eliminates chemical ring-opening degradation, extending t1/2 to ~133 hours for once-weekly dosing.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Echinocandin B (Aspergillus nidulans)",
-        "formula": "C63H85N8O17+",
-        "exactMass": 1225.6027,
-        "mhPlus": 1225.6027,
-        "mhMinus": 1223.5882,
-        "ionLabel": "[M]+"
+        "producer": "Echinocandin B (Aspergillus nidulans)"
       },
       {
         "id": "caspofungin",
@@ -2991,12 +2452,7 @@
         "sar": "Foundational IV echinocandin non-competitively inhibiting Fks1 \u03b2-1,3-glucan polymerization.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "Pneumocandin B0 (Glarea lozoyensis fungus)",
-        "formula": "C52H88N10O15",
-        "exactMass": 1092.6431,
-        "mhPlus": 1093.6503,
-        "mhMinus": 1091.6358,
-        "ionLabel": "[M+H]+"
+        "producer": "Pneumocandin B0 (Glarea lozoyensis fungus)"
       },
       {
         "id": "micafungin",
@@ -3013,12 +2469,7 @@
         "sar": "Water-soluble sulfated lipopeptide with broad Candida fungicidal potency and low CYP drug-drug interactions.",
         "npOrigin": "semisynth",
         "npOriginLabel": "Semi-Synthetic NP",
-        "producer": "FR901379 (Coleophoma empetri fungus)",
-        "formula": "C56H71N9O23S",
-        "exactMass": 1269.4384,
-        "mhPlus": 1270.4456,
-        "mhMinus": 1268.4311,
-        "ionLabel": "[M+H]+"
+        "producer": "FR901379 (Coleophoma empetri fungus)"
       }
     ],
     "literature": [
@@ -3038,12 +2489,7 @@
         "doi": "10.1093/jac/dkz515",
         "takeaway": "Profiles ibrexafungerp\u2019s distinct Fks1 binding mode and potency against MDR C. auris and FKS1-mutant Candida."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Premier NP antifungal target! Whole-cell C. albicans / C. auris / A. fumigatus screen \u2014 both echinocandins and enfumafungin (ibrexafungerp) were discovered directly from environmental fungal extracts!",
-    "moaDiagnostic": "0.8 M sorbitol osmotic rescue (\u22654\u00d7 MIC shift) + A. fumigatus hyper-branched hyphal-tip MEC phenotype + intrinsic inactivity against C. neoformans.",
-    "rediscoveryAlert": "Echinocandins/pneumocandins (m/z 1065\u20131270), papulacandins (glycolipids, m/z 899), and enfumafungin (m/z 709.45) \u2014 test against fks1 S645P hotspot mutant to spot non-cross-resistant scaffolds!"
+    ]
   },
   {
     "id": "gwt1",
@@ -3091,12 +2537,7 @@
         "sar": "First-in-class Gwt1 inhibitor active across C. auris, C. neoformans, C. albicans, and azole-resistant A. fumigatus with strong CNS penetration.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic isoxazole-aminopyridine",
-        "formula": "C21H18N4O2",
-        "exactMass": 358.143,
-        "mhPlus": 359.1503,
-        "mhMinus": 357.1357,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic isoxazole-aminopyridine"
       }
     ],
     "literature": [
@@ -3108,12 +2549,7 @@
         "doi": "10.3390/jof6040239",
         "takeaway": "Comprehensive medicinal chemistry and translational review of manogepix/fosmanogepix across all 4 WHO critical fungal pathogens."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell broad-spectrum fungal screen covering C. neoformans, C. auris, and A. fumigatus (note: unlike Fks1 inhibitors, Gwt1 hits strongly inhibit C. neoformans!).",
-    "moaDiagnostic": "Loss of GPI-anchored mannoprotein wall adherence + GWT1 overexpression rescue in S. cerevisiae/C. albicans + lack of cross-resistance with azole-R and echinocandin-R isolates.",
-    "rediscoveryAlert": "Fewer known NP frequent hitters than polyenes/echinocandins \u2014 confirm selectivity against human PIGW ortholog via HepG2 cytotoxicity counter-screen."
+    ]
   },
   {
     "id": "cyp51-erg11",
@@ -3164,12 +2600,7 @@
         "sar": "Fluoropyrimidine triazole delivering potent A. fumigatus CYP51B inhibition and CNS penetration (co-crystal PDB 4UYL).",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic triazole",
-        "formula": "C16H14F3N5O",
-        "exactMass": 349.115,
-        "mhPlus": 350.1223,
-        "mhMinus": 348.1078,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic triazole"
       },
       {
         "id": "posaconazole",
@@ -3186,12 +2617,7 @@
         "sar": "Long aryl-piperazine tail anchors deep in the CYP51 substrate channel (PDB 5FSA), expanding mold and yeast coverage.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic extended-tail triazole",
-        "formula": "C37H42F2N8O4",
-        "exactMass": 700.3297,
-        "mhPlus": 701.337,
-        "mhMinus": 699.3224,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic extended-tail triazole"
       },
       {
         "id": "oteseconazole",
@@ -3208,12 +2634,7 @@
         "sar": "1-Tetrazole warhead cuts human CYP off-target inhibition >2,000-fold while retaining tight fungal CYP51 affinity (PDB 5TZ1).",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic tetrazole CYP51 inhibitor",
-        "formula": "C23H16F7N5O2",
-        "exactMass": 527.1192,
-        "mhPlus": 528.1265,
-        "mhMinus": 526.1119,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic tetrazole CYP51 inhibitor"
       },
       {
         "id": "fluconazole",
@@ -3230,12 +2651,7 @@
         "sar": "Low-MW hydrophilic bis-triazole with exceptional oral bioavailability and CSF entry for C. neoformans & C. albicans (PDB 4WMZ).",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic bis-triazole",
-        "formula": "C13H12F2N6O",
-        "exactMass": 306.1041,
-        "mhPlus": 307.1113,
-        "mhMinus": 305.0968,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic bis-triazole"
       }
     ],
     "literature": [
@@ -3255,12 +2671,7 @@
         "doi": "10.1074/jbc.M115.677310",
         "takeaway": "Crystal structure (4UYL) of A. fumigatus CYP51B complexed with voriconazole explaining resistance mutations."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Whole-cell Candida / Cryptococcus screen paired with sterol-profile LC-MS or fungal microsomal CYP51 assay on SPE fractions.",
-    "moaDiagnostic": "Loss of potency on ERG11 Y132F (C. auris) or TR34/L98H (A. fumigatus) mutants + accumulation of 14\u03b1-methyl sterols (lanosterol/eburicol) by GC-MS.",
-    "rediscoveryAlert": "Check for agricultural azole fungicide carryover in environmental soil/plant extracts! (Tebuconazole m/z 308.15, propiconazole m/z 342.08 often contaminate field samples.)"
+    ]
   },
   {
     "id": "ergosterol-polyene",
@@ -3307,12 +2718,7 @@
         "sar": "Amphipathic polyene forming extramembranous sterol sponges that extract ergosterol with minimal clinical resistance.",
         "npOrigin": "bacteria",
         "npOriginLabel": "NP \u00b7 Bacteria",
-        "producer": "Streptomyces nodosus",
-        "formula": "C47H73NO17",
-        "exactMass": 923.4878,
-        "mhPlus": 924.4951,
-        "mhMinus": 922.4806,
-        "ionLabel": "[M+H]+"
+        "producer": "Streptomyces nodosus"
       }
     ],
     "literature": [
@@ -3332,12 +2738,7 @@
         "doi": "10.1038/s41586-023-06710-4",
         "takeaway": "Rational C2\u2032 modification (AM-2-19) eliminates cholesterol binding and kidney toxicity while preserving fungicidal potency."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Whole-cell fungicidal screen across yeasts & molds \u2014 very high hit rate in soil Streptomyces extracts, immediately distinguishable by characteristic UV-vis absorption.",
-    "moaDiagnostic": "Exogenous ergosterol (200 \u00b5g/mL) rescue increases MIC \u22658\u201332\u00d7; UV-vis spectrum displays 3 sharp conjugated polyene peaks (tetraene 290\u2013320 nm, heptaene 360\u2013408 nm).",
-    "rediscoveryAlert": "Amphotericin B (m/z 924.50), nystatin (m/z 926.51), natamycin (m/z 666.31), and filipin \u2014 dereplicate by DAD UV-vis + LC-MS before purifying unless seeking kidney-sparing analogs!"
+    ]
   },
   {
     "id": "fungal-dhodh",
@@ -3379,12 +2780,7 @@
         "sar": "First-in-class orally bioavailable orotomide selectively inhibiting A. fumigatus DHODH (IC50 ~44 nM vs >100 \u00b5M human).",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic orotomide",
-        "formula": "C28H27FN6O2",
-        "exactMass": 498.218,
-        "mhPlus": 499.2252,
-        "mhMinus": 497.2107,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic orotomide"
       }
     ],
     "literature": [
@@ -3396,12 +2792,7 @@
         "doi": "10.1073/pnas.1608304113",
         "takeaway": "Discovery of the orotomide class (olorofim) proving selective inhibition of Aspergillus DHODH over human DHODH."
       }
-    ],
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "A. fumigatus (including azole-R TR34/L98H) whole-cell screen \u00b1 exogenous uridine/orotate supplementation (crude extracts hitting DHODH show clean mold selectivity + uridine rescue!).",
-    "moaDiagnostic": "Complete MIC reversal by 1 mM exogenous uridine or orotic acid; high selectivity for filamentous molds (A. fumigatus) over Candida spp. and human DHODH.",
-    "rediscoveryAlert": "Verify selectivity vs. human DHODH (using human PBMC/HepG2 proliferation \u00b1 uridine rescue) to rule out general eukaryotic pyrimidine blockers like brequinar-like hits."
+    ]
   },
   {
     "id": "fcy1-ts",
@@ -3446,12 +2837,7 @@
         "sar": "Ultra-compact (129 Da) BBB-penetrant prodrug selectively deaminated by fungal FCY1 into cytotoxic 5-FU nucleotides.",
         "npOrigin": "synth",
         "npOriginLabel": "Synthetic Benchmark",
-        "producer": "Synthetic fluorinated pyrimidine",
-        "formula": "C4H4FN3O",
-        "exactMass": 129.0338,
-        "mhPlus": 130.0411,
-        "mhMinus": 128.0266,
-        "ionLabel": "[M+H]+"
+        "producer": "Synthetic fluorinated pyrimidine"
       }
     ],
     "literature": [
@@ -3463,12 +2849,7 @@
         "doi": "10.1074/jbc.M300874200",
         "takeaway": "Atomic-resolution 1.14 \u00c5 structure (1P6O) of yeast FCY1 explaining selective 5-flucytosine bioactivation."
       }
-    ],
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Minimal-media (YNB without amino acids/nucleobases) C. neoformans / Candida screen; rich YPD media masks nucleoside-analog prodrugs due to cytosine/uracil competition!",
-    "moaDiagnostic": "Antagonism by exogenous cytosine or uracil in defined media + resistance in fcy1 (cytosine deaminase) or fcy2 (permease) mutants.",
-    "rediscoveryAlert": "Polar nucleoside/nucleobase natural products (nikkomycins, polyoxins \u2014 chitin synthase, or blasticidin S \u2014 ribosome) co-elute in HILIC fractions; always test in minimal vs. rich media."
+    ]
   },
   {
     "id": "tubulin-taxane-site",
@@ -3481,11 +2862,6 @@
     "ec": "Structural GTPase Polymer",
     "validation": "Clinically Validated (NP Cornerstone)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Cell-based G2/M arrest (HeLa/A549) paired with 340 nm porcine tubulin polymerization turbidity assay (stabilizers accelerate polymerization even at 4 \u00b0C without GTP!).",
-    "moaDiagnostic": "Immunofluorescence reveals dense bundled cytoplasmic microtubule asters + multipolar spindles; tubulin turbidity curve rises sharply above DMSO baseline.",
-    "rediscoveryAlert": "Taxanes (paclitaxel m/z 854.34 from Taxus/endophytes), epothilones (m/z 508.27 from Sorangium myxobacteria), and marine discodermolide/laulimalide.",
     "pdbs": [
       "1JFF",
       "4I50"
@@ -3493,7 +2869,7 @@
     "summary": "Luminal pocket on \u03b2-tubulin where macrocyclic/diterpene natural products lock lateral protofilament contacts, preventing depolymerization and causing mitotic catastrophe.",
     "mechanismDetail": "Ligands bind the \u03b2-tubulin M-loop luminal pocket (His229, Thr276, Arg278), stabilizing the M-loop in an ordered conformation that strengthens inter-protofilament contacts and halts spindle dynamics.",
     "entityNotes": {
-      "mitotic-arrest-panel": "One of the highest-impact NP oncology targets; microbial epothilones overcome P-gp/MDR1 efflux and \u03b2III-tubulin resistance that limit plant-derived paclitaxel."
+      "mitotic-arrest-panel": "Benchmarked by FDA-approved paclitaxel and myxobacterial epothilone B (ixabepilone class), which retains nanomolar potency in P-gp-overexpressing taxane-resistant tumors."
     },
     "medchemChecklist": [
       "Test P-gp efflux ratio (KB-3-1 vs. KB-V1) early\u2014epothilone-like macrolides retain full potency in taxane-resistant MDR tumors.",
@@ -3516,12 +2892,7 @@
         "smiles": "CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C",
         "mw": "853.9 Da",
         "clogp": "3.7",
-        "psa": "221 \u00c5\u00b2",
-        "formula": "C47H51NO14",
-        "exactMass": 853.331,
-        "mhPlus": 854.3382,
-        "mhMinus": 852.3237,
-        "ionLabel": "[M+H]+"
+        "psa": "221 \u00c5\u00b2"
       },
       {
         "id": "epothilone_b",
@@ -3538,12 +2909,7 @@
         "smiles": "C[C@H]1CCC[C@@]2([C@@H](O2)C[C@H](OC(=O)C[C@@H](C(C(=O)[C@@H]([C@H]1O)C)(C)C)O)/C(=C/C3=CSC(=N3)C)/C)C",
         "mw": "507.7 Da",
         "clogp": "4.5",
-        "psa": "109 \u00c5\u00b2",
-        "formula": "C27H41NO6S",
-        "exactMass": 507.2655,
-        "mhPlus": 508.2727,
-        "mhMinus": 506.2582,
-        "ionLabel": "[M+H]+"
+        "psa": "109 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -3576,11 +2942,6 @@
     "ec": "Microtubule Plus-End Interface",
     "validation": "Clinically Validated (Top ADC Payload Class)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Ultra-sensitive antiproliferative screen (picomolar-to-nanomolar IC50) paired with 340 nm tubulin turbidity inhibition; ideal for mining actinomycetes, cyanobacteria, and Apocynaceae plants.",
-    "moaDiagnostic": "Complete dissolution of cytoplasmic microtubules by \u03b1-tubulin immunofluorescence + blocked 340 nm polymerization turbidity (opposite of paclitaxel!).",
-    "rediscoveryAlert": "Maytansinoids (m/z 692.29, Actinosynnema), dolastatins/auristatins (marine cyanobacteria), vinca alkaloids (m/z 825.41), and colchicine/podophyllotoxin (colchicine site).",
     "pdbs": [
       "4TV8",
       "5J2T"
@@ -3588,7 +2949,7 @@
     "summary": "Exposed \u03b2-tubulin plus-end pockets (Vinca & Maytansine sites) targeted by ultra-potent natural products that cap microtubule elongation and power blockbuster ADCs (Kadcyla, Adcetris, Elahere).",
     "mechanismDetail": "Maytansine binds a distinct exposed site on \u03b2-tubulin (Asn102, Lys105, Val181) blocking longitudinal tubulin-dimer addition, while vinca alkaloids wedge into the \u03b1/\u03b2 inter-dimer interface to induce curved spirals.",
     "entityNotes": {
-      "mitotic-arrest-panel": "Even if an environmental extract shows narrow standalone SI due to sub-nanomolar potency, tubulin destabilizers with a conjugatable handle are premier ADC payload leads."
+      "mitotic-arrest-panel": "Exposed plus-end \u03b2-tubulin sites targeted by FDA-approved vincristine and the maytansinoid ADC payload class (DM1/DM4 in Kadcyla and Elahere)."
     },
     "medchemChecklist": [
       "Differentiate Vinca, Maytansine, and Colchicine binding sites via competitive displacement or X-ray co-crystallization.",
@@ -3611,12 +2972,7 @@
         "smiles": "CC[C@@]1(C[C@@H]2C[C@@](C3=C(CCN(C2)C1)C4=CC=CC=C4N3)(C5=C(C=C6C(=C5)[C@]78CCN9[C@H]7[C@@](C=CC9)([C@H]([C@@]([C@@H]8N6C=O)(C(=O)OC)O)OC(=O)C)CC)OC)C(=O)OC)O",
         "mw": "825.0 Da",
         "clogp": "3.5",
-        "psa": "171 \u00c5\u00b2",
-        "formula": "C46H56N4O10",
-        "exactMass": 824.3996,
-        "mhPlus": 825.4069,
-        "mhMinus": 823.3924,
-        "ionLabel": "[M+H]+"
+        "psa": "171 \u00c5\u00b2"
       },
       {
         "id": "maytansine",
@@ -3633,12 +2989,7 @@
         "smiles": "C[C@@H]1[C@@H]2C[C@]([C@@H](/C=C/C=C(/CC3=CC(=C(C(=C3)OC)Cl)N(C(=O)C[C@@H]([C@]4([C@H]1O4)C)OC(=O)[C@H](C)N(C)C(=O)C)C)\\C)OC)(NC(=O)O2)O",
         "mw": "692.2 Da",
         "clogp": "3.5",
-        "psa": "156 \u00c5\u00b2",
-        "formula": "C34H46ClN3O10",
-        "exactMass": 691.2872,
-        "mhPlus": 692.2944,
-        "mhMinus": 690.2799,
-        "ionLabel": "[M+H]+"
+        "psa": "156 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -3671,11 +3022,6 @@
     "ec": "EC 5.6.2.1",
     "validation": "Clinically Validated (Top ADC Payload Class)",
     "validationClass": "approved",
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "\u03b3H2AX DNA-damage cell screen on crude extracts followed by purified human TOP1 supercoiled pBR322 plasmid relaxation & nicked-DNA cleavage gel on SPE fractions.",
-    "moaDiagnostic": "Accumulation of open-circular nicked DNA band in KCl-SDS trapped cleavage gel + S-phase replication fork collapse + resistance in TOP1-deficient cells.",
-    "rediscoveryAlert": "Camptothecin (m/z 349.12, strong blue UV fluorescence 365 nm, produced by Camptotheca, Nothapodytes, and endophytic fungi) and lamellarin D (marine alkaloid).",
     "pdbs": [
       "1T8I",
       "1K4T"
@@ -3683,7 +3029,7 @@
     "summary": "Monomeric DNA-relaxing enzyme transiently cleaving one DNA strand via catalytic Tyr723; interfacial NP poisons trap the TOP1\u2013DNA cleavage complex (foundation of Enhertu & Trodelvy ADCs).",
     "mechanismDetail": "Planar pentacyclic camptothecins stack between the \u22121 and +1 DNA base pairs at the TOP1 single-strand nick while hydrogen-bonding Arg364, Asp533, and Asn722, preventing DNA religation.",
     "entityNotes": {
-      "dna-topo-panel": "Non-camptothecin TOP1 poisons (indenoisoquinolines, lamellarins, novel microbial polyketides) that avoid E-ring lactone hydrolysis are high-value NP discovery targets."
+      "dna-topo-panel": "Interfacial TOP1\u2013DNA cleavage-complex poisons led by plant camptothecin and semi-synthetic SN-38 (active metabolite of irinotecan and payload of sacituzumab govitecan)."
     },
     "medchemChecklist": [
       "Check E-ring lactone stability at pH 7.4 (camptothecin hydrolyzes to inactive carboxylate in plasma; seek non-lactone intercalating pharmacophores).",
@@ -3706,12 +3052,7 @@
         "smiles": "CC[C@@]1(C2=C(COC1=O)C(=O)N3CC4=CC5=CC=CC=C5N=C4C3=C2)O",
         "mw": "348.4 Da",
         "clogp": "2.1",
-        "psa": "81 \u00c5\u00b2",
-        "formula": "C20H16N2O4",
-        "exactMass": 348.111,
-        "mhPlus": 349.1183,
-        "mhMinus": 347.1037,
-        "ionLabel": "[M+H]+"
+        "psa": "81 \u00c5\u00b2"
       },
       {
         "id": "sn38",
@@ -3728,12 +3069,7 @@
         "smiles": "CCC1=C2CN3C(=CC4=C(C3=O)COC(=O)[C@@]4(CC)O)C2=NC5=C1C=C(C=C5)O",
         "mw": "392.4 Da",
         "clogp": "2.3",
-        "psa": "102 \u00c5\u00b2",
-        "formula": "C22H20N2O5",
-        "exactMass": 392.1372,
-        "mhPlus": 393.1445,
-        "mhMinus": 391.1299,
-        "ionLabel": "[M+H]+"
+        "psa": "102 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -3766,11 +3102,6 @@
     "ec": "EC 5.6.2.2",
     "validation": "Clinically Validated",
     "validationClass": "approved",
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "\u03b3H2AX DSB cell screen paired with kinetoplast DNA (kDNA) decatenation gel and linear-DNA cleavage assay on semi-purified fractions.",
-    "moaDiagnostic": "Linearized double-strand cleaved DNA band in SDS-proteinase K gel + loss of activity in TOP2A-mutant lines; catalytic inhibitors block kDNA decatenation without forming linear DNA breaks.",
-    "rediscoveryAlert": "Anthracyclines (doxorubicin m/z 544.18, daunorubicin from Streptomyces, bright red UV 480 nm) and plant lignans (podophyllotoxin m/z 415.14 from Podophyllum).",
     "pdbs": [
       "3QX3",
       "5GWK"
@@ -3778,7 +3109,7 @@
     "summary": "Homodimeric ATP-dependent enzyme passing double-stranded DNA through a transient double-strand break; targeted by blockbuster plant lignan and bacterial anthracycline NPs.",
     "mechanismDetail": "Two drug molecules intercalate symmetrically into the 4-bp staggered TOP2 DNA cleavage sites (blocking religation), converting transient TOP2 breaks into permanent double-strand breaks.",
     "entityNotes": {
-      "dna-topo-panel": "Prioritize TOP2\u03b1-selective scaffolds over TOP2\u03b2 (TOP2\u03b2 poisoning drives anthracycline cardiotoxicity and therapy-related secondary leukemia)."
+      "dna-topo-panel": "Clinically validated by etoposide and doxorubicin; achieving TOP2\u03b1 over TOP2\u03b2 selectivity is the central structural challenge to avoid cardiac toxicity."
     },
     "medchemChecklist": [
       "Profile TOP2\u03b1 vs. TOP2\u03b2 selectivity early\u2014sparing cardiac TOP2\u03b2 is the single highest-value differentiation for novel NP scaffolds.",
@@ -3801,12 +3132,7 @@
         "smiles": "C[C@@H]1OC[C@@H]2[C@@H](O1)[C@@H]([C@H]([C@@H](O2)O[C@H]3[C@H]4COC(=O)[C@@H]4[C@@H](C5=CC6=C(C=C35)OCO6)C7=CC(=C(C(=C7)OC)O)OC)O)O",
         "mw": "588.6 Da",
         "clogp": "1.3",
-        "psa": "161 \u00c5\u00b2",
-        "formula": "C29H32O13",
-        "exactMass": 588.1843,
-        "mhPlus": 589.1916,
-        "mhMinus": 587.177,
-        "ionLabel": "[M+H]+"
+        "psa": "161 \u00c5\u00b2"
       },
       {
         "id": "doxorubicin",
@@ -3823,12 +3149,7 @@
         "smiles": "C[C@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2C[C@@](CC3=C2C(=C4C(=C3O)C(=O)C5=C(C4=O)C(=CC=C5)OC)O)(C(=O)CO)O)N)O",
         "mw": "543.5 Da",
         "clogp": "0.0",
-        "psa": "206 \u00c5\u00b2",
-        "formula": "C27H29NO11",
-        "exactMass": 543.1741,
-        "mhPlus": 544.1813,
-        "mhMinus": 542.1668,
-        "ionLabel": "[M+H]+"
+        "psa": "206 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -3861,11 +3182,6 @@
     "ec": "EC 3.4.25.1",
     "validation": "Clinically Validated (NP-Driven Class)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Ub-G76V-GFP cellular accumulation reporter (MM.1S/HeLa) works directly on crude extracts; confirm with purified 20S Suc-LLVY-AMC (\u03b25), Boc-LRR-AMC (\u03b22), Z-LLE-AMC (\u03b21) fluorogenic assays (+0.01% Triton X-100).",
-    "moaDiagnostic": "Rapid accumulation of high-MW poly-ubiquitinated proteins + selective sub-\u00b5M Suc-LLVY-AMC cleavage block + MV151 fluorescent activity-based probe competition.",
-    "rediscoveryAlert": "Marine Salinispora salinosporamides (m/z 314.12, Cl-isotope doublet!), actinomycete epoxyketones (epoxomicin m/z 555.38, eponemycin), lactacystin/omuralide, and plant polyphenols (tannin false positives in lysate assays \u2014 strip with PVPP!).",
     "pdbs": [
       "2FAK",
       "1G65"
@@ -3873,7 +3189,7 @@
     "summary": "Threonine protease barrel executing regulated eukaryotic protein turnover; marine and soil actinomycetes evolved exquisitely selective covalent \u03b2-lactone and \u03b1',\u03b2'-epoxyketone warheads.",
     "mechanismDetail": "Catalytic N-terminal Thr1-O\u03b3 attacks the \u03b2-lactone (salinosporamide A, followed by irreversible Cl\u207b displacement creating a cyclic THF ether) or forms a dual-bonded morpholino ring with epoxyketones (epoxomicin/carfilzomib).",
     "entityNotes": {
-      "proteostasis-stress-panel": "Natural-product proteasome inhibitors remain gold-standard leads for bortezomib-resistant myeloma (pan-\u03b25/\u03b22/\u03b21 inhibition), CNS glioblastoma (marizomib crosses BBB), and immunoproteasome-selective (\u03b25i) anti-inflammatories."
+      "proteostasis-stress-panel": "Natural-product \u03b2-lactone (salinosporamide A) and \u03b1',\u03b2'-epoxyketone (epoxomicin \u2192 carfilzomib) warheads achieve exceptional catalytic Thr1 selectivity and pan-subunit coverage."
     },
     "medchemChecklist": [
       "Confirm Thr1-selective covalent capture (morpholino or THF-ring trapping) vs. nonspecific serine/cysteine protease reactivity.",
@@ -3896,12 +3212,7 @@
         "smiles": "C[C@]12[C@H](C(=O)N[C@]1(C(=O)O2)[C@H]([C@H]3CCCC=C3)O)CCCl",
         "mw": "313.8 Da",
         "clogp": "1.1",
-        "psa": "76 \u00c5\u00b2",
-        "formula": "C15H20ClNO4",
-        "exactMass": 313.1081,
-        "mhPlus": 314.1154,
-        "mhMinus": 312.1008,
-        "ionLabel": "[M+H]+"
+        "psa": "76 \u00c5\u00b2"
       },
       {
         "id": "epoxomicin",
@@ -3918,12 +3229,7 @@
         "smiles": "CC[C@H](C)[C@@H](C(=O)N[C@@H]([C@@H](C)O)C(=O)N[C@@H](CC(C)C)C(=O)[C@]1(CO1)C)NC(=O)[C@H]([C@@H](C)CC)N(C)C(=O)C",
         "mw": "554.7 Da",
         "clogp": "1.2",
-        "psa": "157 \u00c5\u00b2",
-        "formula": "C28H50N4O7",
-        "exactMass": 554.3679,
-        "mhPlus": 555.3752,
-        "mhMinus": 553.3607,
-        "ionLabel": "[M+H]+"
+        "psa": "157 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -3956,11 +3262,6 @@
     "ec": "ATP-Dependent Chaperone",
     "validation": "Clinically Validated (Pimitespib Approved JP)",
     "validationClass": "clinical",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "Hsp70-luciferase cellular heat-shock reporter works robustly on crude extracts; validate direct N-terminal pocket engagement on fractions via FITC-geldanamycin fluorescence polarization (FP).",
-    "moaDiagnostic": "Pathognomonic dual biomarker: rapid degradation of Hsp90 clients (HER2, Akt, Raf-1, CDK4) accompanied by massive HSF1-driven Hsp70 upregulation.",
-    "rediscoveryAlert": "Benzoquinone ansamycins (geldanamycin m/z 561.28, herbimycin A from Streptomyces) and fungal resorcylic acid lactones (radicicol m/z 365.08, pochonins from Monosporium/Pochonia).",
     "pdbs": [
       "1YET",
       "1BGQ"
@@ -3968,7 +3269,7 @@
     "summary": "Master molecular chaperone stabilizing >200 oncogenic signaling kinases and steroid receptors; bacteria and fungi independently evolved structurally distinct Bergerat-fold ATP-pocket mimics.",
     "mechanismDetail": "Both bacterial geldanamycin and fungal radicicol adopt a tight C-shaped conformation in the N-terminal Bergerat ATP-binding pocket, forming a conserved water-mediated H-bond network with Asp93.",
     "entityNotes": {
-      "proteostasis-stress-panel": "Look for non-quinone fungal resorcylic lactones or C-terminal Hsp90 binders (novobiocin-like, which degrade clients WITHOUT triggering compensatory Hsp70 induction!)."
+      "proteostasis-stress-panel": "N-terminal Bergerat ATPase pocket engaged by bacterial geldanamycin and fungal radicicol; non-quinone resorcinol scaffolds avoid benzoquinone hepatotoxicity."
     },
     "medchemChecklist": [
       "Avoid redox-active benzoquinone rings (geldanamycin hepatotoxicity)\u2014prioritize resorcinol/resorcylic lactones or non-quinone ansamycins.",
@@ -3991,12 +3292,7 @@
         "smiles": "C[C@H]1C[C@@H]([C@@H]([C@H](/C=C(/[C@@H]([C@H](/C=C\\C=C(\\C(=O)NC2=CC(=O)C(=C(C1)C2=O)OC)/C)OC)OC(=O)N)\\C)C)O)OC",
         "mw": "560.6 Da",
         "clogp": "2.4",
-        "psa": "163 \u00c5\u00b2",
-        "formula": "C29H40N2O9",
-        "exactMass": 560.2734,
-        "mhPlus": 561.2807,
-        "mhMinus": 559.2661,
-        "ionLabel": "[M+H]+"
+        "psa": "163 \u00c5\u00b2"
       },
       {
         "id": "radicicol",
@@ -4013,12 +3309,7 @@
         "smiles": "C[C@@H]1C[C@@H]2[C@H](O2)/C=C\\C=C\\C(=O)CC3=C(C(=CC(=C3Cl)O)O)C(=O)O1",
         "mw": "364.8 Da",
         "clogp": "2.7",
-        "psa": "96 \u00c5\u00b2",
-        "formula": "C18H17ClO6",
-        "exactMass": 364.0714,
-        "mhPlus": 365.0786,
-        "mhMinus": 363.0641,
-        "ionLabel": "[M+H]+"
+        "psa": "96 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4051,11 +3342,6 @@
     "ec": "EC 3.5.1.98",
     "validation": "Clinically Validated",
     "validationClass": "approved",
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Cellular fluorogenic HDAC assay (Boc-Lys(Ac)-AMC in live HeLa/Jurkat cells) detects both direct inhibitors AND intracellular disulfide prodrugs like romidepsin that look inactive in raw cell-free buffer without GSH!",
-    "moaDiagnostic": "Western blot shows strong hyper-acetylation of Histone H3 (Ac-H3K9/14) + p21(WAF1) induction without Ac-\u03b1-tubulin surge (if Class I selective vs. HDAC6).",
-    "rediscoveryAlert": "Trichostatin A (m/z 303.17, Streptomyces), trapoxin/apicidin/HC-toxin (fungal cyclic tetrapeptides with Aoe/Aoda chains), and largazole (marine cyanobacterial thioester prodrug).",
     "pdbs": [
       "1C3R",
       "4BKX"
@@ -4063,10 +3349,10 @@
     "summary": "Zn\u00b2\u207a-dependent lysine deacetylases regulating chromatin accessibility and tumor-suppressor silencing; bacteria and fungi produce potent cap\u2013linker\u2013Zn\u00b2\u207a-binding-group pharmacophores.",
     "mechanismDetail": "All NP HDAC inhibitors span a 11 \u00c5 tubular channel: a macrocyclic surface cap engages rim loops (driving isoform selectivity), an aliphatic linker traverses the hydrophobic tunnel, and a thiol/hydroxamate/epoxyketone chelates catalytic Zn\u00b2\u207a.",
     "entityNotes": {
-      "chromatin-mtor-panel": "Run BOTH \u00b1 2 mM glutathione (GSH) in biochemical HDAC assays! Disulfide/thioester NP prodrugs (romidepsin, largazole) are masked until reduced intracellularly."
+      "chromatin-mtor-panel": "Catalytic Zn\u00b2\u207a-dependent tubular channel drugged by FDA-approved romidepsin (intracellular GSH-activated disulfide prodrug) and trichostatin A (template for vorinostat)."
     },
     "medchemChecklist": [
-      "Always test cellular HDAC activity alongside cell-free \u00b1 GSH so disulfide/thioester prodrugs aren't missed.",
+      "Account for intracellular disulfide/thioester prodrug activation (e.g., romidepsin thiol unmasking) to chelate catalytic Zn\u00b2\u207a.",
       "Leverage macrocyclic cap diversity (bacterial/fungal NRPS) to achieve Class I (HDAC1/2/3) selectivity over broad hydroxamates.",
       "Rule out nonspecific metal chelation by testing against unrelated Zn\u00b2\u207a enzymes (MMP-2 / carbonic anhydrase)."
     ],
@@ -4086,12 +3372,7 @@
         "smiles": "C/C=C\\1/C(=O)N[C@H](C(=O)O[C@H]\\2CC(=O)N[C@@H](C(=O)N[C@H](CSSCC/C=C2)C(=O)N1)C(C)C)C(C)C",
         "mw": "540.7 Da",
         "clogp": "1.4",
-        "psa": "143 \u00c5\u00b2",
-        "formula": "C24H36N4O6S2",
-        "exactMass": 540.2076,
-        "mhPlus": 541.2149,
-        "mhMinus": 539.2004,
-        "ionLabel": "[M+H]+"
+        "psa": "143 \u00c5\u00b2"
       },
       {
         "id": "trichostatin_a",
@@ -4108,12 +3389,7 @@
         "smiles": "C[C@H](/C=C(\\C)/C=C/C(=O)NO)C(=O)C1=CC=C(C=C1)N(C)C",
         "mw": "302.4 Da",
         "clogp": "2.6",
-        "psa": "70 \u00c5\u00b2",
-        "formula": "C17H22N2O3",
-        "exactMass": 302.163,
-        "mhPlus": 303.1703,
-        "mhMinus": 301.1558,
-        "ionLabel": "[M+H]+"
+        "psa": "70 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4146,11 +3422,6 @@
     "ec": "EC 2.7.11.1 (Molecular Glue Target)",
     "validation": "Clinically Validated (NP Molecular Glue)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "S. cerevisiae (yeast TOR1/2!) growth-arrest screen \u00b1 FKBP12 (fpr1\u0394) knockout or mammalian pS6K/LC3 autophagy reporter \u2014 yeast fpr1\u0394 rescue is an iconic crude-extract filter for molecular glues!",
-    "moaDiagnostic": "Complete rescue of mammalian/yeast growth inhibition by excess FK506 (competitive FKBP12 binder) + rapid dephosphorylation of p70S6K (Thr389) + cytostatic G1 arrest without lysis.",
-    "rediscoveryAlert": "Rapamycin (sirolimus, m/z 914.56 / [M+Na]+ 936.54, Streptomyces hygroscopicus), tacrolimus/FK506 (calcineurin glue, m/z 804.49), and ascomycin.",
     "pdbs": [
       "1FAP",
       "4DRI"
@@ -4158,10 +3429,10 @@
     "summary": "Archetypal natural-product 'molecular glue' target: macrocyclic polyketides bind abundant FKBP12 to create a composite gain-of-function surface that allosterically clamps the mTOR FRB domain.",
     "mechanismDetail": "The pipecolate/dicarbonyl binding domain docks into FKBP12's PPIase cleft while the exposed triene effector face engages a hydrophobic patch on the mTOR FRB domain, sterically occluding mTORC1 substrate entry.",
     "entityNotes": {
-      "chromatin-mtor-panel": "Illustrates why natural products routinely drug 'undruggable' protein\u2013protein interfaces (PPIs) beyond Lipinski Rule-of-5 (MW ~900 Da) via chameleonic macrocyclic conformations."
+      "chromatin-mtor-panel": "Archetypal molecular-glue ternary complex where macrocyclic rapamycin and everolimus recruit FKBP12 to allosterically occlude the mTOR FRB domain."
     },
     "medchemChecklist": [
-      "Use excess FK506 competition or yeast fpr1\u0394 knockout to verify true presenter-protein (FKBP12/CypA) molecular-glue dependence.",
+      "Balance FKBP12 presenter-protein affinity with effector-domain complementarity against the mTOR FRB hydrophobic patch.",
       "Compare mTORC1 (pS6K) vs. mTORC2 (pAkt S473) inhibition and check oral bioavailability / C40-OH semi-synthetic handles.",
       "Screen for novel presenter-protein molecular glues (FKBP12, Cyclophilin A) recruiting non-mTOR neosubstrates."
     ],
@@ -4181,12 +3452,7 @@
         "smiles": "C[C@@H]1CC[C@H]2C[C@@H](/C(=C/C=C/C=C/[C@H](C[C@H](C(=O)[C@@H]([C@@H](/C(=C/[C@H](C(=O)C[C@H](OC(=O)[C@@H]3CCCCN3C(=O)C(=O)[C@@]1(O2)O)[C@H](C)C[C@@H]4CC[C@H]([C@@H](C4)OC)O)C)/C)O)OC)C)C)/C)OC",
         "mw": "914.2 Da",
         "clogp": "6.2",
-        "psa": "195 \u00c5\u00b2",
-        "formula": "C51H79NO13",
-        "exactMass": 913.5551,
-        "mhPlus": 914.5624,
-        "mhMinus": 912.5479,
-        "ionLabel": "[M+H]+"
+        "psa": "195 \u00c5\u00b2"
       },
       {
         "id": "everolimus",
@@ -4203,12 +3469,7 @@
         "smiles": "C[C@@H]1CC[C@H]2C[C@@H](/C(=C/C=C/C=C/[C@H](C[C@H](C(=O)[C@@H]([C@@H](/C(=C/[C@H](C(=O)C[C@H](OC(=O)[C@@H]3CCCCN3C(=O)C(=O)[C@@]1(O2)O)[C@H](C)C[C@@H]4CC[C@H]([C@@H](C4)OC)OCCO)C)/C)O)OC)C)C)/C)OC",
         "mw": "958.2 Da",
         "clogp": "6.2",
-        "psa": "205 \u00c5\u00b2",
-        "formula": "C53H83NO14",
-        "exactMass": 957.5814,
-        "mhPlus": 958.5886,
-        "mhMinus": 956.5741,
-        "ionLabel": "[M+H]+"
+        "psa": "205 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4241,11 +3502,6 @@
     "ec": "Parasite Hemoglobin-Digesting Organelle",
     "validation": "Clinically Validated (Nobel NP Target)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "P. falciparum 3D7 (CQ-S) & Dd2 (CQ-R) SYBR Green I erythrocytic viability screen + cell-free \u03b2-hematin (hemozoin) NP-40 detergent crystallization assay on crude extracts.",
-    "moaDiagnostic": "Ultra-fast ring-stage killing (high PRR); distinguish endoperoxide radical activators (iron-chelator DFO antagonism + Kelch13 RSA shift) from hemozoin blockers (positive \u03b2-hematin assay).",
-    "rediscoveryAlert": "Artemisinin (m/z 283.15, Artemisia annua), quinine/quinidine (m/z 325.19, Cinchona bark), and plant alkaloids (cryptolepine, berberine) \u2014 always check uninfected RBC hemolysis first!",
     "pdbs": [
       "4YY8",
       "4ZGC"
@@ -4253,10 +3509,10 @@
     "summary": "Inside the infected RBC, P. falciparum digests host hemoglobin to release massive free Fe\u00b2\u207a-heme\u2014creating a parasite-exclusive chemical trigger for plant endoperoxides and quinoline alkaloids.",
     "mechanismDetail": "Fe\u00b2\u207a-heme cleaves artemisinin's 1,2,4-trioxane endoperoxide bridge to generate carbon-centered radicals that promiscuously alkylate essential parasite proteins; PfKelch13 propeller mutations slow hemoglobin endocytosis to confer ring-stage artemisinin tolerance.",
     "entityNotes": {
-      "p-falciparum": "The crowning proof of natural-products antiparasitic discovery (2015 Nobel Prize). Screen extracts against Kelch13 C580Y and CQ-R Dd2 to find non-cross-resistant antimalarial chemotypes."
+      "p-falciparum": "Frontline antimalarial axis combining plant endoperoxides (artemisinin) activated by parasite Fe\u00b2\u207a-heme and quinoline alkaloids (quinine) blocking toxic hemozoin crystallization."
     },
     "medchemChecklist": [
-      "Always run an uninfected human RBC hemolysis control\u2014plant saponins lyse RBCs and create false-positive antimalarial zones.",
+      "Preserve parasite-selective Fe\u00b2\u207a-heme activation while optimizing half-life and oral exposure.",
       "Test ring-stage survival (RSA0-3h) on PfKelch13 C580Y and CQ-resistant PfCRT Dd2 strains early.",
       "Measure HepG2 Selectivity Index (target SI \u2265 10 for crude extract, \u2265 50 for purified compound)."
     ],
@@ -4276,12 +3532,7 @@
         "smiles": "C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C",
         "mw": "282.3 Da",
         "clogp": "2.4",
-        "psa": "54 \u00c5\u00b2",
-        "formula": "C15H22O5",
-        "exactMass": 282.1467,
-        "mhPlus": 283.154,
-        "mhMinus": 281.1394,
-        "ionLabel": "[M+H]+"
+        "psa": "54 \u00c5\u00b2"
       },
       {
         "id": "quinine",
@@ -4298,12 +3549,7 @@
         "smiles": "COC1=CC2=C(C=CN=C2C=C1)[C@H]([C@@H]3C[C@@H]4CCN3C[C@@H]4C=C)O",
         "mw": "324.4 Da",
         "clogp": "3.2",
-        "psa": "46 \u00c5\u00b2",
-        "formula": "C20H24N2O2",
-        "exactMass": 324.1838,
-        "mhPlus": 325.1911,
-        "mhMinus": 323.1765,
-        "ionLabel": "[M+H]+"
+        "psa": "46 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4336,11 +3582,6 @@
     "ec": "EC 7.1.1.8",
     "validation": "Clinically Validated",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "P. falciparum 3D7 vs. transgenic yeast-DHODH (yDHODH) rescue line! Any crude extract that kills 3D7 but loses potency on yDHODH P. falciparum is INSTANTLY diagnosed as a mitochondrial bc1 or PfDHODH hit!",
-    "moaDiagnostic": "Complete resistance in transgenic P. falciparum-yDHODH line + reversal of yDHODH resistance upon adding proguanil (1 \u00b5M) specifically distinguishes Cytochrome bc1 from PfDHODH!",
-    "rediscoveryAlert": "Plant naphthoquinones (lapachol m/z 243.10 from Tabebuia/Handroanthus bark) and fungal strobilurins (Qo inhibitors from basidiomycetes \u2014 check mammalian Complex III selectivity!).",
     "pdbs": [
       "4PD4",
       "3CX5"
@@ -4348,10 +3589,10 @@
     "summary": "Parasite respiratory Complex III ubiquinol-oxidation (Qo) site essential to regenerate ubiquinone for pyrimidine synthesis; inspired by plant bark naphthoquinone lapachol.",
     "mechanismDetail": "Hydroxynaphthoquinones mimic ubiquinol in the Qo pocket (forming a tight H-bond to His181 of the Rieske iron-sulfur protein), halting electron transport and collapsing parasite mitochondrial \u0394\u03a8m.",
     "entityNotes": {
-      "p-falciparum": "Single-point CYTB Y268S mutation causes clinical atovaquone failure; screen for Qi-site or dual Qo/Qi NP scaffolds active on atovaquone-resistant TM90-C2B parasites!"
+      "p-falciparum": "Mitochondrial Complex III Qo ubiquinol pocket inhibited by FDA-approved atovaquone (inspired by plant lapachol); CYTB Y268S mutations drive clinical resistance."
     },
     "medchemChecklist": [
-      "Run the transgenic P. falciparum-yDHODH (\u00b1 proguanil) counter-assay to pinpoint Complex III Qo/Qi engagement in one step.",
+      "Exploit the polarized H-bond to Rieske iron-sulfur protein His181 in the Complex III Qo pocket.",
       "Test cross-resistance against atovaquone-resistant CYTB Y268S (TM90-C2B) parasites.",
       "Measure selectivity against mammalian mitochondrial Complex III (HepG2 galactose-media assay uncovers mitochondrial toxicity missed in high-glucose media!)."
     ],
@@ -4371,12 +3612,7 @@
         "smiles": "C1CC(CCC1C2=CC=C(C=C2)Cl)C3=C(C4=CC=CC=C4C(=O)C3=O)O",
         "mw": "366.8 Da",
         "clogp": "5.3",
-        "psa": "54 \u00c5\u00b2",
-        "formula": "C22H19ClO3",
-        "exactMass": 366.1023,
-        "mhPlus": 367.1095,
-        "mhMinus": 365.095,
-        "ionLabel": "[M+H]+"
+        "psa": "54 \u00c5\u00b2"
       },
       {
         "id": "lapachol",
@@ -4393,12 +3629,7 @@
         "smiles": "CC(=CCC1=C(C2=CC=CC=C2C(=O)C1=O)O)C",
         "mw": "242.3 Da",
         "clogp": "3.1",
-        "psa": "54 \u00c5\u00b2",
-        "formula": "C15H14O3",
-        "exactMass": 242.0943,
-        "mhPlus": 243.1016,
-        "mhMinus": 241.087,
-        "ionLabel": "[M+H]+"
+        "psa": "54 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4431,11 +3662,6 @@
     "ec": "EC 1.3.5.2",
     "validation": "Phase II Clinical (DSM265)",
     "validationClass": "clinical",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "P. falciparum 3D7 vs. transgenic yDHODH rescue screen (works cleanly on crude extracts!) followed by DCIP colorimetric recombinant PfDHODH enzyme assay on fractions.",
-    "moaDiagnostic": "Complete resistance in P. falciparum-yDHODH that is NOT reversed by 1 \u00b5M proguanil uniquely diagnoses direct PfDHODH inhibition (unlike Cytochrome bc1 hits!).",
-    "rediscoveryAlert": "Distinguish genuine PfDHODH inhibitors from nonspecific quinone/polyphenol redox interference in DCIP enzyme assays by requiring whole-cell yDHODH rescue.",
     "pdbs": [
       "3I65",
       "4CQ8"
@@ -4443,11 +3669,11 @@
     "summary": "Sole de novo pyrimidine biosynthesis enzyme in Plasmodium (which lacks pyrimidine salvage!); species-divergent N-terminal ubiquinone tunnel yields >1,000-fold selectivity over human DHODH.",
     "mechanismDetail": "Inhibitors occupy the hydrophobic ubiquinone-binding tunnel adjacent to FMN (His185, Arg265), blocking FMNH2 re-oxidation and halting dihydroorotate \u2192 orotate conversion.",
     "entityNotes": {
-      "p-falciparum": "An ideal target for discovering novel NP scaffolds via the yDHODH whole-cell diagnostic pair\u2014active against both blood and liver stages (causal prophylaxis)."
+      "p-falciparum": "Essential de novo pyrimidine biosynthesis enzyme with a species-divergent ubiquinone tunnel conferring >4,000-fold selectivity over human DHODH (validated by DSM265)."
     },
     "medchemChecklist": [
       "Confirm species selectivity (>100\u00d7) against recombinant human DHODH and HepG2 viability.",
-      "Verify yDHODH whole-cell rescue (\u00b1 proguanil) before advancing biochemical DCIP hits.",
+      "Optimize hydrophobic contacts across the species-divergent N-terminal ubiquinone tunnel adjacent to FMN.",
       "Check resistance propensity (E182D / F227I / C276F tunnel mutations) and pair with a fast-acting partner."
     ],
     "compounds": [
@@ -4466,12 +3692,7 @@
         "smiles": "CC1=NC2=NC(=NN2C(=C1)NC3=CC=C(C=C3)S(F)(F)(F)(F)F)C(C)(F)F",
         "mw": "415.3 Da",
         "clogp": "5.9",
-        "psa": "55 \u00c5\u00b2",
-        "formula": "C14H12F7N5S",
-        "exactMass": 415.0702,
-        "mhPlus": 416.0774,
-        "mhMinus": 414.0629,
-        "ionLabel": "[M+H]+"
+        "psa": "55 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4504,11 +3725,6 @@
     "ec": "EC 3.4.25.1",
     "validation": "Phase II Clinical (LXE408 / DNDi)",
     "validationClass": "clinical",
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Whole-parasite T. brucei resazurin & L. donovani intramacrophage screen paired with purified kinetoplastid vs. human 20S proteasome \u03b25 chymotrypsin-like selectivity assay.",
-    "moaDiagnostic": "Accumulation of poly-ubiquitinated proteins selectively in parasites (zero human 20S inhibition up to 50 \u00b5M) + cross-resistance in PSMB4 I29M / PSMB5 G197C mutant parasites.",
-    "rediscoveryAlert": "Broad covalent microbial proteasome inhibitors (salinosporamides, epoxomicin) kill BOTH parasites and human HepG2 (low SI)\u2014prioritize non-covalent or allosteric \u03b24/\u03b25-selective hits!",
     "pdbs": [
       "6QM7",
       "6QM8"
@@ -4516,7 +3732,7 @@
     "summary": "Breakthrough pan-kinetoplastid target: a parasite-unique allosteric pocket wedged between the \u03b24 and \u03b25 subunits allows complete cure of Leishmania, T. cruzi, and T. brucei without touching the human proteasome.",
     "mechanismDetail": "Non-covalent inhibitors bind an induced pocket at the \u03b24\u2013\u03b25 interface adjacent to catalytic Thr1 (anchored by parasite-specific \u03b24 Ile29/Phe24), locking \u03b25 in an inactive conformation with >1,000\u00d7 selectivity over human 20S.",
     "entityNotes": {
-      "kinetoplastids": "Single target spanning all three deadly kinetoplastid diseases (HAT, Chagas, Visceral Leishmaniasis); cryo-EM structures (6QM7) provide an exact template for screening NP scaffolds."
+      "kinetoplastids": "Single pan-kinetoplastid target spanning Leishmania, T. cruzi, and T. brucei; cryo-EM structures (6QM7) resolve the parasite-exclusive \u03b24/\u03b25 allosteric pocket."
     },
     "medchemChecklist": [
       "Always counter-screen against human constitutive 20S proteasome & THP-1 macrophages to confirm true parasite selectivity.",
@@ -4539,12 +3755,7 @@
         "smiles": "CC1=C(N=CC=C1)C2=CN3C(=NC(=N3)C4=C(C=CC(=C4)NC(=O)C5=C(N=C(O5)C)C)F)N=C2",
         "mw": "443.4 Da",
         "clogp": "4.2",
-        "psa": "111 \u00c5\u00b2",
-        "formula": "C23H18FN7O2",
-        "exactMass": 443.1506,
-        "mhPlus": 444.1579,
-        "mhMinus": 442.1433,
-        "ionLabel": "[M+H]+"
+        "psa": "111 \u00c5\u00b2"
       },
       {
         "id": "gnf6702",
@@ -4561,12 +3772,7 @@
         "smiles": "CC1=C(OC(=N1)C)C(=O)NC2=CC(=C(C=C2)F)C3=NN4C=C(C=NC4=N3)C5=CC=CC=N5",
         "mw": "429.4 Da",
         "clogp": "3.8",
-        "psa": "111 \u00c5\u00b2",
-        "formula": "C22H16FN7O2",
-        "exactMass": 429.135,
-        "mhPlus": 430.1422,
-        "mhMinus": 428.1277,
-        "ionLabel": "[M+H]+"
+        "psa": "111 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4599,11 +3805,6 @@
     "ec": "EC 1.8.1.12",
     "validation": "Genetically & Biochemically Validated",
     "validationClass": "preclinical",
-    "extractAmenability": "fraction",
-    "extractAmenabilityLabel": "Fraction Recommended",
-    "npBenchAssay": "Whole-cell T. brucei / L. donovani screen paired with DTNB (Ellman's reagent) TryR enzyme assay vs. human Glutathione Reductase (hGR) counter-assay on SPE fractions.",
-    "moaDiagnostic": "Intracellular ROS surge (DCFDA fluorescence) + depletion of reduced trypanothione T(SH)2 + >20\u00d7 selectivity for recombinant TryR over human GR.",
-    "rediscoveryAlert": "Plant naphthoquinones (plumbagin m/z 189.05, juglone) act as 'subversive substrates' generating ROS; plant isoquinoline alkaloids (berberine m/z 336.12) & bisbenzylisoquinolines are classic TryR/kinetoplastid hits.",
     "pdbs": [
       "2JK6",
       "4NEW"
@@ -4611,11 +3812,11 @@
     "summary": "Kinetoplastid-exclusive flavoenzyme replacing host glutathione reductase; maintains the bis(glutathionyl)spermidine (trypanothione) antioxidant shield essential to survive macrophage oxidative burst.",
     "mechanismDetail": "Unlike positively charged human GR, TryR possesses a wide, negatively charged active-site cleft (Glu18, Glu466, Glu467) to accommodate positively charged spermidine\u2014ideal for basic natural-product alkaloids and polyamines.",
     "entityNotes": {
-      "kinetoplastids": "Because >85% TryR inhibition is required inside the parasite to halt growth, prioritize tight-binding or irreversible NP scaffolds with strong basic/polyamine complementarity and verified macrophage SI."
+      "kinetoplastids": "Kinetoplastid-exclusive flavoenzyme with a wide, negatively charged active-site cleft (Glu18/Glu466/Glu467) distinct from human glutathione reductase."
     },
     "medchemChecklist": [
       "Exploit the wider, anionic TryR active-site cleft (absent in human GR) using cationic alkaloid or polyamine motifs.",
-      "Check DTT/catalase interference on quinone hits to distinguish true catalytic-cleft inhibitors from nonspecific redox cyclers.",
+      "Engage the Cys52/Cys57 catalytic dithiol or the adjacent mepacrine-binding hydrophobic subpocket selectively over human GR.",
       "Confirm intracellular amastigote potency alongside THP-1 macrophage viability."
     ],
     "compounds": [
@@ -4634,12 +3835,7 @@
         "smiles": "CC1=CC(=O)C2=C(C1=O)C=CC=C2O",
         "mw": "188.2 Da",
         "clogp": "1.7",
-        "psa": "54 \u00c5\u00b2",
-        "formula": "C11H8O3",
-        "exactMass": 188.0473,
-        "mhPlus": 189.0546,
-        "mhMinus": 187.0401,
-        "ionLabel": "[M+H]+"
+        "psa": "54 \u00c5\u00b2"
       },
       {
         "id": "berberine",
@@ -4656,12 +3852,7 @@
         "smiles": "COC1=C(C2=C[N+]3=C(C=C2C=C1)C4=CC5=C(C=C4CC3)OCO5)OC",
         "mw": "336.4 Da",
         "clogp": "3.1",
-        "psa": "41 \u00c5\u00b2",
-        "formula": "C20H18NO4+",
-        "exactMass": 336.123,
-        "mhPlus": 336.123,
-        "mhMinus": 334.1085,
-        "ionLabel": "[M]+"
+        "psa": "41 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4694,11 +3885,6 @@
     "ec": "Pentameric Cys-Loop Ion Channel",
     "validation": "Clinically Validated (Nobel NP Target)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "BSL-1 C. elegans N2 motility & pharyngeal pumping screen in 96-well plates (with heat-killed OP50!) \u2014 one of the cleanest, highest-ROI whole-organism crude-extract assays in natural products discovery!",
-    "moaDiagnostic": "Rapid flaccid paralysis + total arrest of pharyngeal pumping (<2 h) in WT N2 worms that is COMPLETELY ABOLISHED in the C. elegans avr-14; avr-15; glc-1 triple-knockout mutant!",
-    "rediscoveryAlert": "Avermectins (ivermectin B1a m/z 875.51 / [M+Na]+ 897.49, abamectin) and milbemycins from soil Streptomyces \u2014 ultra-potent even at 0.01% of crude extract mass! Check avr-14;15;glc-1 resistance immediately!",
     "pdbs": [
       "3RIF",
       "3RHW"
@@ -4706,10 +3892,10 @@
     "summary": "Invertebrate-exclusive pentameric chloride channel absent in vertebrates; allosteric activation by Streptomyces macrocyclic lactones hyperpolarizes nematode pharyngeal/motor neurons causing lethal flaccid paralysis.",
     "mechanismDetail": "Ivermectin wedges deeply into the transmembrane M1\u2013M3 intersubunit interface, stabilizing the open-pore conformation irreversibly and potentiating endogenous L-glutamate gating.",
     "entityNotes": {
-      "c-elegans-nematodes": "Any extract active on WT C. elegans AND still potent on the avr-14; avr-15; glc-1 triple mutant immediately flags a NOVEL non-ivermectin anthelmintic MoA (e.g., Slo-1 K+ channel like fungal emodepside)!"
+      "c-elegans-nematodes": "Invertebrate-exclusive pentameric chloride channel absent in vertebrates; C. elegans crystal structures (3RIF/3RHW) reveal ivermectin wedged at the transmembrane M1\u2013M3 interface."
     },
     "medchemChecklist": [
-      "Always run heat-killed OP50 food controls so antibacterial extracts don't mimic worm arrest by starving C. elegans.",
+      "Exploit the transmembrane M1\u2013M3 intersubunit cavity absent in vertebrate GABAA/glycine receptors.",
       "Counter-screen against C. elegans avr-14; avr-15; glc-1 triple mutant to instantly separate avermectin rediscoveries from novel-MoA hits.",
       "Check mammalian GABAA receptor & P-gp (MDR1) BBB exclusion (ivermectin's safety relies on P-gp keeping it out of the vertebrate CNS)."
     ],
@@ -4729,12 +3915,7 @@
         "smiles": "CC[C@H](C)[C@@H]1[C@H](CC[C@@]2(O1)C[C@@H]3C[C@H](O2)C/C=C(/[C@H]([C@H](/C=C/C=C/4\\CO[C@H]5[C@@]4([C@@H](C=C([C@H]5O)C)C(=O)O3)O)C)O[C@H]6C[C@@H]([C@H]([C@@H](O6)C)O[C@H]7C[C@@H]([C@H]([C@@H](O7)C)O)OC)OC)\\C)C",
         "mw": "875.1 Da",
         "clogp": "5.6",
-        "psa": "170 \u00c5\u00b2",
-        "formula": "C48H74O14",
-        "exactMass": 874.5079,
-        "mhPlus": 875.5151,
-        "mhMinus": 873.5006,
-        "ionLabel": "[M+H]+"
+        "psa": "170 \u00c5\u00b2"
       },
       {
         "id": "moxidectin",
@@ -4751,12 +3932,7 @@
         "smiles": "C[C@@H]\\1C/C(=C/C[C@@H]2C[C@@H](C[C@@]3(O2)C/C(=N\\OC)/[C@@H]([C@H](O3)/C(=C/C(C)C)/C)C)OC(=O)[C@@H]4C=C([C@H]([C@@H]5[C@]4(/C(=C/C=C1)/CO5)O)O)C)/C",
         "mw": "639.8 Da",
         "clogp": "5.7",
-        "psa": "116 \u00c5\u00b2",
-        "formula": "C37H53NO8",
-        "exactMass": 639.3771,
-        "mhPlus": 640.3844,
-        "mhMinus": 638.3698,
-        "ionLabel": "[M+H]+"
+        "psa": "116 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4789,11 +3965,6 @@
     "ec": "Parasite Microtubule Polymer",
     "validation": "Clinically Validated",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "C. elegans N2 larval development & embryonic-lethality 72 h assay paired directly with the C. elegans ben-1 deletion mutant to confirm nematode \u03b2-tubulin targeting!",
-    "moaDiagnostic": "Slow-onset embryonic arrest + 'Unc' uncoordinated movement that vanishes completely in the C. elegans ben-1 null mutant (which shows total resistance to albendazole).",
-    "rediscoveryAlert": "Plant colchicine/podophyllotoxin-class tubulin poisons hit BOTH C. elegans and human HepG2 (low SI) \u2014 true anthelmintics must exploit nematode-specific Phe200/Glu198 selectivity!",
     "pdbs": [
       "1SA0",
       "6E88"
@@ -4801,12 +3972,12 @@
     "summary": "Nematode \u03b2-tubulin isotypes (bearing Phe167/Glu198/Phe200) differ subtly from mammalian tubulin, allowing selective parasite microtubule collapse; widespread veterinary/human F200Y resistance demands new scaffolds.",
     "mechanismDetail": "Ligands occupy the deep colchicine-domain pocket at the \u03b1/\u03b2 intradimer interface, preventing the curved-to-straight conformational shift required for microtubule polymerization.",
     "entityNotes": {
-      "c-elegans-nematodes": "Screen active extracts against C. elegans ben-1(F200Y) knock-in mutants to prioritize natural products that overcome clinical benzimidazole resistance."
+      "c-elegans-nematodes": "Nematode \u03b2-tubulin isotypes carrying Phe167/Glu198/Phe200 enable selective benzimidazole binding (albendazole), with F200Y mutations driving field resistance."
     },
     "medchemChecklist": [
       "Counter-screen against mammalian HeLa/HepG2 mitosis (ensure selectivity over host \u03b2-tubulin!).",
       "Test activity on C. elegans ben-1 null and F200Y resistance-allele strains.",
-      "Evaluate cuticle permeability via bus-8 vs. WT N2 EC50 ratio."
+      "Overcome clinical Phe200Tyr (F200Y) and Glu198Ala resistance mutations in the intradimer pocket."
     ],
     "compounds": [
       {
@@ -4824,12 +3995,7 @@
         "smiles": "CCCSC1=CC2=C(C=C1)N=C(N2)NC(=O)OC",
         "mw": "265.3 Da",
         "clogp": "3.2",
-        "psa": "67 \u00c5\u00b2",
-        "formula": "C12H15N3O2S",
-        "exactMass": 265.0885,
-        "mhPlus": 266.0958,
-        "mhMinus": 264.0812,
-        "ionLabel": "[M+H]+"
+        "psa": "67 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4862,11 +4028,6 @@
     "ec": "Ca\u00b2\u207a-Permeable TRP Channel / Seleno-Reductase",
     "validation": "Clinically Validated (Praziquantel + Juvenile Target)",
     "validationClass": "approved",
-    "extractAmenability": "crude",
-    "extractAmenabilityLabel": "Crude-Extract Ready",
-    "npBenchAssay": "S. mansoni newly transformed schistosomula (NTS) 96-well motility/phenotypic screen (tolerates crude extracts up to 100 \u00b5g/mL) + recombinant SmTGR DTNB/auranofin-control assay on fractions.",
-    "moaDiagnostic": "TRPM_PZQ agonists trigger rapid Ca\u00b2\u207a-dependent spastic 'curling' & tegumental blebbing within minutes; SmTGR/heme-redox actives (like artemether) kill BOTH juvenile schistosomula AND adults!",
-    "rediscoveryAlert": "Plant sesquiterpene lactones (artemisinin/artemether, parthenolide), curcuminoids, and plant tannins/saponins (verify HepG2/MRC-5 SI \u2265 10 and lack of nonspecific detergent tegument stripping).",
     "pdbs": [
       "2V6O",
       "6NR2"
@@ -4874,7 +4035,7 @@
     "summary": "Dual schistosome discovery axis pairing the recently identified praziquantel target (Sm.TRPM_PZQ Ca\u00b2\u207a channel) with S. mansoni Thioredoxin-Glutathione Reductase (SmTGR) and juvenile-active endoperoxides.",
     "mechanismDetail": "(R)-Praziquantel binds the voltage-sensor-like transmembrane pocket of flatworm Sm.TRPM_PZQ to drive sustained Ca\u00b2\u207a influx and paralysis, while SmTGR is the sole thiol-redox enzyme protecting schistosomes from host oxidative killing.",
     "entityNotes": {
-      "schistosoma": "Praziquantel fails against juvenile worms (2\u20134 weeks post-infection). Plant endoperoxides (artemether) and SmTGR-active microbial/plant extracts fill this critical clinical gap."
+      "schistosoma": "Combines the flatworm Sm.TRPM_PZQ Ca\u00b2\u207a channel activated by FDA-approved praziquantel with SmTGR redox metabolism and juvenile-active artemether."
     },
     "medchemChecklist": [
       "Screen against BOTH juvenile schistosomula (NTS) and adult worms to overcome praziquantel's juvenile-stage blind spot.",
@@ -4897,12 +4058,7 @@
         "smiles": "C1CCC(CC1)C(=O)N2CC3C4=CC=CC=C4CCN3C(=O)C2",
         "mw": "312.4 Da",
         "clogp": "2.5",
-        "psa": "41 \u00c5\u00b2",
-        "formula": "C19H24N2O2",
-        "exactMass": 312.1838,
-        "mhPlus": 313.1911,
-        "mhMinus": 311.1765,
-        "ionLabel": "[M+H]+"
+        "psa": "41 \u00c5\u00b2"
       },
       {
         "id": "artemether",
@@ -4919,12 +4075,7 @@
         "smiles": "C[C@@H]1CC[C@H]2[C@H]([C@H](O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)OC)C",
         "mw": "298.4 Da",
         "clogp": "2.8",
-        "psa": "46 \u00c5\u00b2",
-        "formula": "C16H26O5",
-        "exactMass": 298.178,
-        "mhPlus": 299.1853,
-        "mhMinus": 297.1707,
-        "ionLabel": "[M+H]+"
+        "psa": "46 \u00c5\u00b2"
       }
     ],
     "literature": [
@@ -4949,8 +4100,6 @@
 ];
 
   global.PathwayData = {
-    NP_WORKFLOW_CONTEXT,
-    SCREENING_TRIAGE,
     DISEASES,
     SUBCLASSES,
     ENTITIES,

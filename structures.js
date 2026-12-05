@@ -59,7 +59,7 @@
       <svg viewBox="0 0 340 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Natural Products Oncology &amp; Proteostasis cell target map">
         <rect x="14" y="14" width="312" height="218" rx="34"
           fill="var(--bg-surface)" stroke="${tone}" stroke-width="2.4" stroke-opacity="0.65" />
-        <text x="170" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" font-weight="700" fill="${tone}">NP ONCOLOGY &amp; ADC PAYLOAD CELL MAP</text>
+        <text x="170" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" font-weight="700" fill="${tone}">ONCOLOGY VALIDATED TARGET COMPARTMENTS</text>
 
         <!-- Microtubule Spindle / Cytoskeleton -->
         <g class="cell-zone ${isHL('np-onc-tubulin') ? 'is-highlighted' : ''}" data-moa-zone="np-onc-tubulin">
@@ -118,7 +118,7 @@
             <text x="170" y="118" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--ink-secondary)">Invertebrate GluCl Cl⁻ (Ivermectin · Moxidectin)</text>
             <text x="170" y="138" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--ink-secondary)">Helminth β-Tubulin ben-1 (Albendazole)</text>
             <text x="170" y="158" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--ink-secondary)">Schistosome TRPM_PZQ &amp; SmTGR (PZQ · Artemether)</text>
-            <text x="170" y="182" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--tone-forest)">BSL-1 C. elegans N2 / avr-14;15;glc-1 / ben-1 genetic triage</text>
+            <text x="170" y="182" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--tone-forest)">Invertebrate ion channel, tubulin &amp; tegument active sites</text>
           </g>
         </svg>`;
       }

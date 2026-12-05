@@ -1,31 +1,21 @@
 /* ==========================================================================
-   PathwayRx NP — Natural Products Screening, Dereplication & Discovery Flow
-   Includes Step 0 Sample Context, LC-HRMS m/z Finder, Screening Triage,
-   Interactive 3Dmol.js PDB Viewer, RDKit 2D Scaffolds & Deep-Linking
+   PathwayRx — Validated Druggable Targets, Approved Drugs & 3D Active Sites
+   Includes Interactive 3Dmol.js Active-Site Viewer, RDKit 2D Structures & Deep-Linking
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const {
-    NP_WORKFLOW_CONTEXT,
-    SCREENING_TRIAGE,
-    DISEASES,
-    SUBCLASSES,
-    ENTITIES,
-    MECHANISMS,
-    TARGETS
-  } = window.PathwayData;
+  const { DISEASES, SUBCLASSES, ENTITIES, MECHANISMS, TARGETS } = window.PathwayData;
   const { getStructureSVG, getPdbMeta, renderCellDiagramSVG } = window.PathwayStructures;
 
-  const NA_ADDUCT_MASS = 22.989769;
+  const LIGAND_SEL = {
+    hetflag: true,
+    not: { resn: ['HOH', 'WAT', 'DOD', 'SO4', 'PO4', 'GOL', 'EDO', 'PEG', 'DMS', 'ACT', 'CL', 'NA', 'K'] }
+  };
+  const METAL_SEL = { resn: ['ZN', 'MG', 'FE', 'HEM', 'CA', 'MN'] };
 
   const state = {
-    sampleStage: 'crude',      // 'crude' | 'fraction' | 'pure'
-    sourceType: 'all',         // 'all' | 'bacteria' | 'fungi' | 'plants'
-    finderQuery: '',
-    finderTol: 2.0,
-    crudeOnly: false,
     diseaseId: 'antibiotics',
     subClassId: null,
     entityId: null,
@@ -34,6 +24,7 @@
     hoveredMoaId: null,
     activePdbId: null,
     pdbStyle: 'cartoon-ligand',
+    pdbLabels: false,
     pdbSpin: false
   };
 
@@ -60,7 +51,7 @@
     els.toast.textContent = msg;
     els.toast.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 2500);
+    toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 2400);
   }
 
   function escapeHtml(str) {
@@ -134,52 +125,13 @@
   }
 
   /* ========================================================================
-     Lookup Helpers & Pre-Built Scaffold Search Index
+     Lookup Helpers
      ======================================================================== */
   const getDisease = () => DISEASES.find((d) => d.id === state.diseaseId);
   const getSubClass = () => SUBCLASSES.find((s) => s.id === state.subClassId);
   const getEntity = () => ENTITIES.find((e) => e.id === state.entityId);
   const getMoa = () => MECHANISMS.find((m) => m.id === state.moaId);
   const getTarget = () => TARGETS.find((t) => t.id === state.targetId);
-
-  const SCAFFOLD_INDEX = (() => {
-    const rows = [];
-    for (const t of TARGETS) {
-      const moa = MECHANISMS.find((m) => m.id === t.moaId);
-      if (!moa) continue;
-      const disease = DISEASES.find((d) => d.id === moa.diseaseId);
-      const primaryEntityId = t.entities[0];
-      const entity = ENTITIES.find((e) => e.id === primaryEntityId);
-      if (!disease || !entity) continue;
-      for (const c of t.compounds) {
-        const mNa = typeof c.exactMass === 'number' ? +(c.exactMass + NA_ADDUCT_MASS).toFixed(4) : null;
-        rows.push({
-          compound: c,
-          target: t,
-          moa,
-          entity,
-          disease,
-          subClassId: entity.subClassId,
-          mNa,
-          searchBlob: [
-            c.name,
-            c.chemClass,
-            c.producer || '',
-            c.npOriginLabel || '',
-            c.formula || '',
-            t.name,
-            t.gene,
-            moa.name,
-            entity.name,
-            disease.name
-          ]
-            .join(' ')
-            .toLowerCase()
-        });
-      }
-    }
-    return rows;
-  })();
 
   function scrollToSection(id) {
     requestAnimationFrame(() => {
@@ -192,144 +144,78 @@
   }
 
   /* ========================================================================
-     Quick LC-HRMS m/z & Crude-Amenability Search Engine
+     Interactive 3Dmol.js Active-Site PDB Viewer
      ======================================================================== */
-  function queryFinder() {
-    const raw = (state.finderQuery || '').trim();
-    const hasQuery = raw.length > 0;
-    const isNumeric = hasQuery && /^\d+(\.\d+)?$/.test(raw);
-    const numVal = isNumeric ? parseFloat(raw) : null;
-    const tol = Number(state.finderTol) || 2.0;
-    const textLower = raw.toLowerCase();
-
-    if (!hasQuery && !state.crudeOnly && state.sourceType === 'all') {
-      return { active: false, hits: [] };
+  function applyPocketLabels(viewer, showLabels) {
+    if (!viewer) return;
+    viewer.removeAllLabels();
+    if (!showLabels) {
+      viewer.render();
+      return;
     }
-    // Only auto-expand results if user typed something OR turned on Crude-Only filter
-    if (!hasQuery && !state.crudeOnly) {
-      return { active: false, hits: [] };
+    const ligAtoms = viewer.selectedAtoms(LIGAND_SEL);
+    if (!ligAtoms || ligAtoms.length === 0) {
+      viewer.render();
+      return;
     }
-
-    const hits = [];
-    for (const row of SCAFFOLD_INDEX) {
-      if (state.crudeOnly && row.target.extractAmenability !== 'crude') continue;
-      if (state.sourceType !== 'all') {
-        const orig = row.compound.npOrigin;
-        const prod = (row.compound.producer || '').toLowerCase();
-        if (state.sourceType === 'bacteria' && orig !== 'bacteria' && !prod.includes('streptomyces') && !prod.includes('micromonospora') && !prod.includes('paenibacillus')) continue;
-        if (state.sourceType === 'fungi' && orig !== 'fungus' && !prod.includes('fungus') && !prod.includes('aspergillus') && !prod.includes('acremonium') && !prod.includes('glarea') && !prod.includes('clitopilus') && !prod.includes('coleophoma')) continue;
-        if (state.sourceType === 'plants' && orig !== 'plant' && !prod.includes('camptotheca') && !prod.includes('podophyllum') && !prod.includes('artemisia') && !prod.includes('tabebuia') && !prod.includes('handroanthus')) continue;
-      }
-
-      if (isNumeric) {
-        const c = row.compound;
-        const candidates = [
-          { ion: c.ionLabel || '[M+H]+', val: c.mhPlus },
-          { ion: 'Exact M', val: c.exactMass },
-          { ion: '[M-H]-', val: c.mhMinus },
-          { ion: '[M+Na]+', val: row.mNa }
-        ].filter((x) => typeof x.val === 'number');
-        let best = null;
-        for (const cand of candidates) {
-          const diff = Math.abs(cand.val - numVal);
-          if (diff <= tol && (!best || diff < best.diff)) {
-            best = { ion: cand.ion, val: cand.val, diff };
-          }
-        }
-        if (best) {
-          hits.push({ ...row, matchBadge: `${best.ion} ${best.val.toFixed(2)} (Δ${best.diff.toFixed(2)})`, sortScore: best.diff });
-        }
-      } else if (hasQuery) {
-        if (row.searchBlob.includes(textLower)) {
-          const nameHit = row.compound.name.toLowerCase().includes(textLower) ? 0 : 1;
-          hits.push({ ...row, matchBadge: `${row.compound.ionLabel || '[M+H]+'} ${row.compound.mhPlus.toFixed(2)}`, sortScore: nameHit });
-        }
-      } else {
-        hits.push({ ...row, matchBadge: `${row.compound.ionLabel || '[M+H]+'} ${row.compound.mhPlus.toFixed(2)}`, sortScore: 0 });
-      }
+    const pocketCAs = viewer.selectedAtoms({
+      byres: true,
+      within: { distance: 4.5, sel: LIGAND_SEL },
+      hetflag: false,
+      atom: 'CA'
+    });
+    const seen = new Set();
+    let count = 0;
+    for (const a of pocketCAs) {
+      const key = `${a.chain}:${a.resn}${a.resi}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (count++ >= 24) break;
+      viewer.addLabel(`${a.resn}${a.resi}`, {
+        position: { x: a.x, y: a.y, z: a.z },
+        fontSize: 11,
+        fontColor: '#f8fafc',
+        backgroundColor: 'rgba(15, 23, 34, 0.82)',
+        backgroundOpacity: 0.85,
+        borderRadius: 4,
+        inFront: true
+      });
     }
-
-    hits.sort((a, b) => a.sortScore - b.sortScore || a.compound.name.localeCompare(b.compound.name));
-    return { active: true, hits };
+    viewer.render();
   }
 
-  function renderFinderResultsHTML() {
-    const { active, hits } = queryFinder();
-    if (!active) return '';
-    if (!hits.length) {
-      return `<div class="finder-empty">No matching benchmark scaffolds found${state.finderQuery ? ` for "<strong>${escapeHtml(state.finderQuery)}</strong>"` : ''}. Try widening ±Da tolerance or clearing the source/crude filter.</div>`;
-    }
-    const shown = hits.slice(0, 18);
-    return `
-      <div style="font-size:12px; color:var(--ink-muted); font-family:var(--font-mono);">
-        Showing ${shown.length}${hits.length > shown.length ? ` of ${hits.length}` : ''} matching scaffold${hits.length === 1 ? '' : 's'} — click any card to jump directly to its 3D PDB &amp; target dossier:
-      </div>
-      <div class="finder-results">
-        ${shown
-          .map(
-            (h) => `
-          <button type="button" class="finder-hit-card"
-            data-action="jump-scaffold"
-            data-disease="${escapeHtml(h.disease.id)}"
-            data-subclass="${escapeHtml(h.subClassId)}"
-            data-entity="${escapeHtml(h.entity.id)}"
-            data-moa="${escapeHtml(h.moa.id)}"
-            data-target="${escapeHtml(h.target.id)}"
-            data-name="${escapeHtml(h.compound.name)}">
-            <div class="finder-hit-head">
-              <span class="finder-hit-name">${escapeHtml(h.compound.name)}</span>
-              <span class="finder-hit-mass">${escapeHtml(h.matchBadge)}</span>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:5px;">
-              <span class="tag np-${escapeHtml(h.compound.npOrigin || 'synth')}">${escapeHtml(h.compound.npOriginLabel || 'Benchmark')}</span>
-              <span class="tag amenable-${escapeHtml(h.target.extractAmenability || 'fraction')}">${escapeHtml(h.target.extractAmenabilityLabel || 'Fraction')}</span>
-              <span class="tag">${escapeHtml(h.compound.formula || '')}</span>
-            </div>
-            <div class="finder-hit-path">${escapeHtml(h.disease.name)} → ${escapeHtml(h.target.name.split('(')[0].trim())}</div>
-          </button>
-        `
-          )
-          .join('')}
-      </div>
-    `;
-  }
-
-  function refreshFinderResultsOnly() {
-    const wrap = document.getElementById('finder-results-wrap');
-    if (wrap) {
-      wrap.innerHTML = renderFinderResultsHTML();
-    }
-    const clearBtn = document.getElementById('btn-clear-finder');
-    if (clearBtn) {
-      clearBtn.style.display = state.finderQuery || state.crudeOnly ? '' : 'none';
-    }
-  }
-
-  /* ========================================================================
-     Interactive 3Dmol.js PDB Protein Viewer
-     ======================================================================== */
   function applyPdbStyle(viewer, styleMode) {
     if (!viewer) return;
     viewer.removeAllSurfaces();
     viewer.setStyle({}, {});
 
-    const ligandSel = { hetflag: true, not: { resn: ['HOH', 'WAT', 'DOD', 'SO4', 'PO4', 'GOL', 'EDO', 'PEG', 'DMS', 'ACT', 'CL', 'NA', 'K'] } };
-    const metalSel = { resn: ['ZN', 'MG', 'FE', 'HEM', 'CA', 'MN'] };
-
     if (styleMode === 'cartoon-ligand') {
       viewer.setStyle({ hetflag: false }, { cartoon: { color: 'spectrum', opacity: 0.92 } });
-      viewer.setStyle(ligandSel, { stick: { radius: 0.24, colorscheme: 'greenCarbon' } });
-      viewer.setStyle(metalSel, { sphere: { radius: 0.65, colorscheme: 'Jmol' } });
+      viewer.setStyle(LIGAND_SEL, { stick: { radius: 0.24, colorscheme: 'greenCarbon' } });
+      viewer.setStyle(METAL_SEL, { sphere: { radius: 0.65, colorscheme: 'Jmol' } });
     } else if (styleMode === 'surface-pocket') {
       viewer.setStyle({ hetflag: false }, { cartoon: { color: '#94a3b8', opacity: 0.55 } });
       viewer.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.58, color: '#cbd5e1' }, { hetflag: false });
-      viewer.setStyle(ligandSel, { stick: { radius: 0.28, colorscheme: 'cyanCarbon' } });
-      viewer.setStyle(metalSel, { sphere: { radius: 0.7, colorscheme: 'Jmol' } });
+      viewer.setStyle(LIGAND_SEL, { stick: { radius: 0.28, colorscheme: 'cyanCarbon' } });
+      viewer.setStyle(METAL_SEL, { sphere: { radius: 0.7, colorscheme: 'Jmol' } });
     } else if (styleMode === 'binding-sticks') {
-      viewer.setStyle({ hetflag: false }, { cartoon: { color: '#64748b', opacity: 0.4 } });
-      viewer.setStyle({ byres: true, within: { distance: 5.0, sel: ligandSel }, hetflag: false }, { stick: { radius: 0.14, colorscheme: 'default' } });
-      viewer.setStyle(ligandSel, { stick: { radius: 0.28, colorscheme: 'orangeCarbon' } });
-      viewer.setStyle(metalSel, { sphere: { radius: 0.65, colorscheme: 'Jmol' } });
+      viewer.setStyle({ hetflag: false }, { cartoon: { color: '#64748b', opacity: 0.38 } });
+      viewer.setStyle({ byres: true, within: { distance: 5.0, sel: LIGAND_SEL }, hetflag: false }, { stick: { radius: 0.14, colorscheme: 'default' } });
+      viewer.setStyle(LIGAND_SEL, { stick: { radius: 0.28, colorscheme: 'orangeCarbon' } });
+      viewer.setStyle(METAL_SEL, { sphere: { radius: 0.65, colorscheme: 'Jmol' } });
+    }
+    applyPocketLabels(viewer, state.pdbLabels);
+    viewer.render();
+  }
+
+  function zoomToActiveSite(viewer) {
+    if (!viewer) return;
+    const atoms = viewer.selectedAtoms(LIGAND_SEL);
+    if (atoms && atoms.length > 3 && atoms.length < 260) {
+      viewer.zoomTo(LIGAND_SEL, 550);
+      viewer.zoom(0.58, 550);
+    } else {
+      viewer.zoomTo({}, 450);
     }
     viewer.render();
   }
@@ -366,7 +252,6 @@
       backgroundColor: '#0f1722'
     });
 
-    const ligandSel = { hetflag: true, not: { resn: ['HOH', 'WAT', 'DOD', 'SO4', 'PO4', 'GOL', 'EDO', 'PEG', 'DMS', 'ACT', 'CL', 'NA', 'K'] } };
     const cifUrl = `https://files.rcsb.org/download/${encodeURIComponent(pdbId)}.cif`;
     const pdbUrl = `https://files.rcsb.org/download/${encodeURIComponent(pdbId)}.pdb`;
 
@@ -385,14 +270,7 @@
         if (myToken !== pdbLoadToken) return;
         pdbViewerInstance.addModel(txt, fmt);
         applyPdbStyle(pdbViewerInstance, state.pdbStyle);
-
-        const atoms = pdbViewerInstance.selectedAtoms(ligandSel);
-        if (atoms && atoms.length > 3 && atoms.length < 220) {
-          pdbViewerInstance.zoomTo(ligandSel, 600);
-          pdbViewerInstance.zoom(0.55, 600);
-        } else {
-          pdbViewerInstance.zoomTo({}, 500);
-        }
+        zoomToActiveSite(pdbViewerInstance);
 
         if (state.pdbSpin) {
           pdbViewerInstance.spin('y', 0.5);
@@ -413,7 +291,7 @@
   }
 
   /* ========================================================================
-     Render Sticky Progress Rail
+     Render Sticky Progress Rail (Clean 6-Step Target Discovery Flow)
      ======================================================================== */
   function renderFlowRail() {
     const disease = getDisease();
@@ -421,23 +299,20 @@
     const entity = getEntity();
     const moa = getMoa();
     const target = getTarget();
-    const stageObj = NP_WORKFLOW_CONTEXT.stages.find((x) => x.id === state.sampleStage);
 
     const step2Default = disease ? disease.step2Label : 'Classification';
-    const step3Default = disease ? disease.step3Label : 'Organism / Panel';
+    const step3Default = disease ? disease.step3Label : 'Pathogen / Group';
 
     const steps = [
-      { num: '0', label: 'Sample', val: stageObj ? stageObj.short : 'Crude', sectionId: 'stage-np-context', enabled: true },
-      { num: '1', label: 'Domain', val: disease ? disease.name : null, sectionId: 'stage-disease', enabled: true },
-      { num: '2', label: step2Default, val: sub ? sub.name : null, sectionId: 'stage-subclass', enabled: Boolean(disease) },
-      { num: '3', label: step3Default, val: entity ? entity.name : null, italic: Boolean(entity && entity.isLatin), sectionId: 'stage-entity', enabled: Boolean(sub) },
-      { num: '4', label: 'Triage', val: entity ? 'Screen' : null, sectionId: 'stage-triage', enabled: Boolean(entity) },
-      { num: '5', label: 'Pathway', val: moa ? moa.name : null, sectionId: 'stage-moa', enabled: Boolean(entity) },
-      { num: '6', label: 'Target', val: target ? target.name.split('(')[0].trim() : null, sectionId: 'stage-targets', enabled: Boolean(moa) },
-      { num: '7', label: 'Dossier', val: target ? '3D + MS' : null, sectionId: 'stage-dossier', enabled: Boolean(target) }
+      { num: 1, label: 'Disease Area', val: disease ? disease.name : null, sectionId: 'stage-disease', enabled: true },
+      { num: 2, label: step2Default, val: sub ? sub.name : null, sectionId: 'stage-subclass', enabled: Boolean(disease) },
+      { num: 3, label: step3Default, val: entity ? entity.name : null, italic: Boolean(entity && entity.isLatin), sectionId: 'stage-entity', enabled: Boolean(sub) },
+      { num: 4, label: 'Mechanism', val: moa ? moa.name : null, sectionId: 'stage-moa', enabled: Boolean(entity) },
+      { num: 5, label: 'Target', val: target ? target.name.split('(')[0].trim() : null, sectionId: 'stage-targets', enabled: Boolean(moa) },
+      { num: 6, label: 'Active Site & Drugs', val: target ? '3D + Drugs' : null, sectionId: 'stage-dossier', enabled: Boolean(target) }
     ];
 
-    const activeIdx = !state.subClassId ? 2 : !state.entityId ? 3 : !state.moaId ? 5 : !state.targetId ? 6 : 7;
+    const activeIdx = !state.subClassId ? 1 : !state.entityId ? 2 : !state.moaId ? 3 : !state.targetId ? 4 : 5;
 
     els.flowRail.innerHTML = steps
       .map((s, idx) => {
@@ -458,112 +333,20 @@
   }
 
   /* ========================================================================
-     Render Step 0: Natural Products Sample Context & LC-HRMS Quick Finder
-     ======================================================================== */
-  function renderStep0HTML() {
-    const stageObj = NP_WORKFLOW_CONTEXT.stages.find((s) => s.id === state.sampleStage) || NP_WORKFLOW_CONTEXT.stages[0];
-    const sourceObj = NP_WORKFLOW_CONTEXT.sources.find((s) => s.id === state.sourceType) || NP_WORKFLOW_CONTEXT.sources[0];
-
-    return `
-      <section id="stage-np-context" class="np-workbench" aria-labelledby="heading-np-context">
-        <div class="np-workbench-top">
-          <div>
-            <div class="stage-eyebrow">Step 00 · Natural Products Bench Context &amp; LC-HRMS Finder</div>
-            <h2 id="heading-np-context" class="stage-title">Configure Your Starting Material &amp; Source</h2>
-            <p class="stage-desc">Toggle your material maturity and organism source to adapt assay cascades, cleanup rules, and dereplication alerts across the entire flow—or search directly by LC-HRMS <code>m/z</code>.</p>
-          </div>
-          <span class="stage-selection-tag">${escapeHtml(stageObj.label)} · ${escapeHtml(sourceObj.label)}</span>
-        </div>
-
-        <div class="np-controls-wrap">
-          <div class="np-control-group">
-            <span class="np-control-label">Sample Maturity Stage</span>
-            <div class="segmented-group" role="group" aria-label="Sample Maturity Stage">
-              ${NP_WORKFLOW_CONTEXT.stages
-                .map(
-                  (s) => `
-                <button type="button" class="seg-btn ${state.sampleStage === s.id ? 'is-active' : ''}"
-                  data-action="set-stage" data-id="${escapeHtml(s.id)}">${escapeHtml(s.label)}</button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="np-control-group">
-            <span class="np-control-label">Biological Extract Source</span>
-            <div class="segmented-group" role="group" aria-label="Biological Extract Source">
-              ${NP_WORKFLOW_CONTEXT.sources
-                .map(
-                  (src) => `
-                <button type="button" class="seg-btn ${state.sourceType === src.id ? 'is-active' : ''}"
-                  data-action="set-source" data-id="${escapeHtml(src.id)}">${escapeHtml(src.label)}</button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="np-guidance-grid">
-          <div class="np-guidance-box">
-            <strong>Prep &amp; Cleanup (${escapeHtml(sourceObj.label)} · ${escapeHtml(stageObj.short)})</strong>
-            ${escapeHtml(sourceObj.prep[state.sampleStage])}
-          </div>
-          <div class="np-guidance-box">
-            <strong>Recommended Screen Strategy</strong>
-            ${escapeHtml(stageObj.strategy)}
-          </div>
-          <div class="np-guidance-box">
-            <strong>Priority Dereplication Watchlist</strong>
-            ${escapeHtml(sourceObj.nuisances)}
-          </div>
-        </div>
-
-        <div class="finder-panel">
-          <div class="finder-bar">
-            <div class="finder-input-wrap">
-              <input type="text" id="np-finder-input" class="finder-input"
-                value="${escapeHtml(state.finderQuery)}"
-                placeholder="Quick LC-HRMS dereplication or jump: enter m/z (e.g. 283.15, 875.5, 314.1) or keyword (Streptomyces, tubulin, macrolide)…"
-                aria-label="Search by LC-HRMS m/z or scaffold keyword" />
-            </div>
-            <select id="np-finder-tol" class="finder-tol-select" aria-label="Mass tolerance in Daltons">
-              <option value="0.5" ${state.finderTol === 0.5 ? 'selected' : ''}>± 0.5 Da</option>
-              <option value="2" ${state.finderTol === 2 ? 'selected' : ''}>± 2.0 Da</option>
-              <option value="10" ${state.finderTol === 10 ? 'selected' : ''}>± 10 Da</option>
-            </select>
-            <button type="button" class="finder-toggle-btn ${state.crudeOnly ? 'is-active' : ''}"
-              data-action="toggle-crude-only">
-              ${state.crudeOnly ? '✓ Crude-Extract Ready Only' : 'Filter: Crude-Extract Ready'}
-            </button>
-            <button type="button" id="btn-clear-finder" class="btn-ghost" data-action="clear-finder"
-              style="${state.finderQuery || state.crudeOnly ? '' : 'display:none;'}">Clear</button>
-          </div>
-          <div id="finder-results-wrap">${renderFinderResultsHTML()}</div>
-        </div>
-      </section>
-    `;
-  }
-
-  /* ========================================================================
      Render All Progressive Stages
      ======================================================================== */
   function renderStages() {
     const blocks = [];
     const disease = getDisease();
 
-    /* --- STEP 0: NP WORKBENCH CONTEXT & LC-HRMS FINDER --- */
-    blocks.push(renderStep0HTML());
-
-    /* --- STEP 1: THERAPEUTIC / SCREENING DOMAIN --- */
+    /* --- STEP 1: DISEASE AREA --- */
     blocks.push(`
       <section id="stage-disease" class="stage-block" aria-labelledby="heading-disease">
         <div class="stage-header">
           <div>
-            <div class="stage-eyebrow">Step 01 · Bioassay Screening Domain</div>
-            <h2 id="heading-disease" class="stage-title">Select Natural-Product Screening Domain</h2>
-            <p class="stage-desc">All 4 NP-validated domains are live—covering 40 targets, 79 RDKit-verified scaffolds with exact <code>[M+H]+</code> masses, and 79 interactive 3D PDB crystal structures.</p>
+            <div class="stage-eyebrow">Step 01 · Disease Area</div>
+            <h2 id="heading-disease" class="stage-title">Select Disease Area</h2>
+            <p class="stage-desc">All 4 disease areas are active—covering 40 clinically validated druggable targets, 79 approved drugs &amp; benchmark scaffolds, and 79 co-crystal 3D PDB structures.</p>
           </div>
           ${disease ? `<span class="stage-selection-tag">${escapeHtml(disease.name)}</span>` : ''}
         </div>
@@ -579,7 +362,7 @@
                 data-id="${d.id}"
                 ${disabled ? 'disabled aria-disabled="true"' : ''}>
                 <div class="card-top">
-                  <span class="tag ${selected ? 'accent' : ''}">${disabled ? 'Roadmap' : 'Active Flow'}</span>
+                  <span class="tag ${selected ? 'accent' : ''}">${disabled ? 'Roadmap' : 'Active'}</span>
                 </div>
                 <h3 class="card-title">${escapeHtml(d.name)}</h3>
                 <p class="card-body">${escapeHtml(d.description)}</p>
@@ -593,7 +376,7 @@
       </section>
     `);
 
-    /* --- STEP 2: BIOLOGICAL / SCREENING CLASSIFICATION --- */
+    /* --- STEP 2: BIOLOGICAL CLASSIFICATION --- */
     if (disease) {
       const subClasses = SUBCLASSES.filter((s) => s.diseaseId === state.diseaseId);
       const selectedSub = getSubClass();
@@ -634,7 +417,7 @@
                         )
                         .join('')}
                     </div>
-                    <p class="card-body" style="margin-top:8px; font-size:12.5px;"><strong>NP Screening Note:</strong> ${escapeHtml(s.medchemRule)}</p>
+                    <p class="card-body" style="margin-top:8px; font-size:12.5px;"><strong>Structural &amp; Druggability Note:</strong> ${escapeHtml(s.medchemRule)}</p>
                   </button>
                 `;
               })
@@ -644,7 +427,7 @@
       `);
     }
 
-    /* --- STEP 3: PRIORITY PATHOGENS / SCREENING PANELS --- */
+    /* --- STEP 3: PRIORITY PATHOGEN OR TARGET GROUP --- */
     if (state.subClassId) {
       const sub = getSubClass();
       const entities = ENTITIES.filter((e) => e.subClassId === state.subClassId);
@@ -654,7 +437,7 @@
           <div class="stage-header">
             <div>
               <div class="stage-eyebrow">Step 03 · ${escapeHtml(disease.step3Eyebrow)}</div>
-              <h2 id="heading-entity" class="stage-title">Select Target ${escapeHtml(disease.step3Label)} (${escapeHtml(sub.name)})</h2>
+              <h2 id="heading-entity" class="stage-title">Select ${escapeHtml(disease.step3Label)} (${escapeHtml(sub.name)})</h2>
               <p class="stage-desc">${escapeHtml(disease.step3Desc)}</p>
             </div>
             ${
@@ -696,69 +479,10 @@
       `);
     }
 
-    /* --- STEP 4: BENCHTOP SCREENING CASCADE & DEREPLICATION TRIAGE --- */
+    /* --- STEP 4: MECHANISM OF ACTION + INTERACTIVE CELL MAP --- */
     if (state.entityId) {
       const sub = getSubClass();
       const entity = getEntity();
-      const triage = SCREENING_TRIAGE[state.entityId] || SCREENING_TRIAGE[state.subClassId];
-      const stageObj = NP_WORKFLOW_CONTEXT.stages.find((x) => x.id === state.sampleStage) || NP_WORKFLOW_CONTEXT.stages[0];
-
-      if (triage) {
-        blocks.push(`
-          <section id="stage-triage" class="stage-block" aria-labelledby="heading-triage">
-            <div class="stage-header">
-              <div>
-                <div class="stage-eyebrow">Step 04 · Screening Cascade &amp; Dereplication Triage</div>
-                <h2 id="heading-triage" class="stage-title">Benchtop Assay Plan for ${entity.isLatin ? `<em>${escapeHtml(entity.name)}</em>` : escapeHtml(entity.name)}</h2>
-                <p class="stage-desc">Tailored to <strong>${escapeHtml(stageObj.label)}</strong> mode — validate your extract hit, filter PAINS/cytotoxins, and map your active fraction to a Step 05 cellular pathway before isolating.</p>
-              </div>
-              <span class="stage-selection-tag">${escapeHtml(stageObj.label)} Mode</span>
-            </div>
-
-            <div class="triage-grid">
-              <div class="triage-card">
-                <div class="triage-card-head">
-                  <h3>1. Primary Assay (${escapeHtml(stageObj.label)})</h3>
-                  <span class="tag accent">${escapeHtml(stageObj.short)}</span>
-                </div>
-                <p>${escapeHtml(triage.primaryAssay[state.sampleStage])}</p>
-              </div>
-
-              <div class="triage-card">
-                <div class="triage-card-head">
-                  <h3>2. Counter-Screen &amp; Selectivity Gate</h3>
-                  <span class="tag tone-${sub.tone}">SI &amp; PAINS</span>
-                </div>
-                <ul class="triage-list">
-                  ${triage.counterScreen.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-                </ul>
-              </div>
-
-              <div class="triage-card">
-                <div class="triage-card-head">
-                  <h3>3. MoA Deconvolution Bridge</h3>
-                  <span class="tag amenable-crude">Pathway ID</span>
-                </div>
-                <ul class="triage-list">
-                  ${triage.moaBridge.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-                </ul>
-              </div>
-
-              <div class="triage-card is-warn">
-                <div class="triage-card-head">
-                  <h3>4. Frequent-Hitter &amp; Dereplication Watchlist</h3>
-                  <span class="tag high">Check LC-MS Early</span>
-                </div>
-                <ul class="triage-list">
-                  ${triage.dereplication.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-                </ul>
-              </div>
-            </div>
-          </section>
-        `);
-      }
-
-      /* --- STEP 5: MECHANISM OF ACTION + INTERACTIVE CELL MAP --- */
       const moa = getMoa();
       const availableMoas = MECHANISMS.filter(
         (m) =>
@@ -771,16 +495,16 @@
         <section id="stage-moa" class="stage-block" aria-labelledby="heading-moa">
           <div class="stage-header">
             <div>
-              <div class="stage-eyebrow">Step 05 · Mechanism of Action &amp; Pathway Map</div>
+              <div class="stage-eyebrow">Step 04 · Mechanism of Action</div>
               <h2 id="heading-moa" class="stage-title">Choose Cellular Pathway &amp; Compartment</h2>
-              <p class="stage-desc">Click a compartment on the interactive schematic or select a pathway box below to inspect validated molecular targets.</p>
+              <p class="stage-desc">Click a cellular compartment on the interactive diagram or choose a mechanism card to browse validated molecular targets.</p>
             </div>
             ${moa ? `<span class="stage-selection-tag">${escapeHtml(moa.name)}</span>` : ''}
           </div>
 
           <div class="context-banner">
             <div>
-              <strong>${entity.isLatin ? `<em style="font-family:var(--font-serif); font-size:15px;">${escapeHtml(entity.name)}</em>` : escapeHtml(entity.name)} Discovery Focus:</strong>
+              <strong>${entity.isLatin ? `<em style="font-family:var(--font-serif); font-size:15px;">${escapeHtml(entity.name)}</em>` : escapeHtml(entity.name)} Target Focus:</strong>
               ${escapeHtml(entity.medchemFocus)}
             </div>
           </div>
@@ -825,24 +549,20 @@
       `);
     }
 
-    /* --- STEP 6: PARTICULAR ENZYME / MOLECULAR TARGETS --- */
+    /* --- STEP 5: VALIDATED MOLECULAR TARGETS --- */
     if (state.moaId) {
       const moa = getMoa();
       const entity = getEntity();
-      let matchingTargets = TARGETS.filter((t) => t.moaId === state.moaId && t.entities.includes(state.entityId));
-      const hiddenCount = state.crudeOnly ? matchingTargets.filter((t) => t.extractAmenability !== 'crude').length : 0;
-      if (state.crudeOnly && matchingTargets.some((t) => t.extractAmenability === 'crude')) {
-        matchingTargets = matchingTargets.filter((t) => t.extractAmenability === 'crude');
-      }
+      const matchingTargets = TARGETS.filter((t) => t.moaId === state.moaId && t.entities.includes(state.entityId));
       const selectedTarget = getTarget();
 
       blocks.push(`
         <section id="stage-targets" class="stage-block" aria-labelledby="heading-targets">
           <div class="stage-header">
             <div>
-              <div class="stage-eyebrow">Step 06 · Molecular Enzyme &amp; Protein Targets</div>
-              <h2 id="heading-targets" class="stage-title">Narrow to a Specific Target in ${escapeHtml(moa.name)}</h2>
-              <p class="stage-desc">Each target is tagged with its crude-extract amenability. Select a target to open its 3D PDB crystal structure, MoA diagnostic, and exact-mass NP reference scaffolds.${hiddenCount ? ` (${hiddenCount} fraction-level target${hiddenCount === 1 ? '' : 's'} hidden by Crude-Only filter.)` : ''}</p>
+              <div class="stage-eyebrow">Step 05 · Validated Druggable Targets</div>
+              <h2 id="heading-targets" class="stage-title">Select a Target in ${escapeHtml(moa.name)}</h2>
+              <p class="stage-desc">Open any target to inspect its 3D active-site co-crystal structure, pocket residues, approved drugs, and chemical scaffolds.</p>
             </div>
             ${selectedTarget ? `<span class="stage-selection-tag">${escapeHtml(selectedTarget.name.split('(')[0].trim())}</span>` : ''}
           </div>
@@ -860,13 +580,13 @@
                     data-id="${t.id}">
                     <div class="card-top">
                       <span class="target-gene">${escapeHtml(t.gene)}</span>
-                      <span class="tag amenable-${escapeHtml(t.extractAmenability || 'fraction')}">${escapeHtml(t.extractAmenabilityLabel || 'Fraction Recommended')}</span>
+                      <span class="tag ${t.validationClass}">${escapeHtml(t.validation)}</span>
                     </div>
                     <h3 class="card-title">${escapeHtml(t.name)}</h3>
                     <p class="card-body">${escapeHtml(note || t.summary)}</p>
                     <div class="target-footer">
-                      <span>${t.pdbs.length} PDB 3D · ${t.compounds.length} scaffolds · ${t.literature.length} papers</span>
-                      <span>${selected ? 'Viewing Dossier ↓' : 'Open 3D & Dossier →'}</span>
+                      <span>${t.pdbs.length} PDB 3D · ${t.compounds.length} drugs/scaffolds · ${t.literature.length} papers</span>
+                      <span>${selected ? 'Viewing Active Site ↓' : 'Inspect 3D Active Site →'}</span>
                     </div>
                   </button>
                 `;
@@ -877,14 +597,13 @@
       `);
     }
 
-    /* --- STEP 7: TARGET INTELLIGENCE DOSSIER (3D PDB + NP ASSAY + RDKIT 2D + MASS) --- */
+    /* --- STEP 6: ACTIVE SITE 3D VIEWER & APPROVED DRUGS DOSSIER --- */
     if (state.targetId) {
       blocks.push(renderDossierHTML());
     }
 
     els.stagesContainer.innerHTML = blocks.join('');
     bindCellDiagramEvents();
-    bindFinderInputs();
 
     if (state.targetId) {
       const target = getTarget();
@@ -895,7 +614,7 @@
   }
 
   /* ========================================================================
-     Render Step 7: NP-Enhanced Target Intelligence Dossier
+     Render Step 6: Target Active-Site & Approved Drugs Dossier
      ======================================================================== */
   function renderDossierHTML() {
     const disease = getDisease();
@@ -942,15 +661,11 @@
               <div class="spec-value" style="font-family:var(--font-mono); font-size:13px;">${escapeHtml(target.ec)}</div>
             </div>
             <div class="spec-box">
-              <div class="spec-label">Extract Amenability</div>
-              <div class="spec-value"><span class="tag amenable-${escapeHtml(target.extractAmenability || 'fraction')}">${escapeHtml(target.extractAmenabilityLabel || 'Fraction Recommended')}</span></div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-label">Validation Stage</div>
+              <div class="spec-label">Clinical Validation</div>
               <div class="spec-value"><span class="tag ${target.validationClass}">${escapeHtml(target.validation)}</span></div>
             </div>
             <div class="spec-box">
-              <div class="spec-label">RCSB PDB Entries</div>
+              <div class="spec-label">RCSB PDB Co-Crystals</div>
               <div class="pdb-links">
                 ${target.pdbs
                   .map(
@@ -962,27 +677,11 @@
             </div>
           </div>
 
-          <!-- Natural Products Screening, MoA Diagnostic & Rediscovery Strip -->
-          <div class="np-assay-strip">
-            <div class="np-assay-card">
-              <h4>Benchtop NP Screening Assay</h4>
-              <p>${escapeHtml(target.npBenchAssay || '')}</p>
-            </div>
-            <div class="np-assay-card">
-              <h4>MoA Confirmation / Rescue Diagnostic</h4>
-              <p>${escapeHtml(target.moaDiagnostic || '')}</p>
-            </div>
-            <div class="np-assay-card">
-              <h4>Known NP Rediscovery Alert</h4>
-              <p>${escapeHtml(target.rediscoveryAlert || '')}</p>
-            </div>
-          </div>
-
-          <!-- Interactive 3D PDB Protein Crystal Structure Viewer -->
+          <!-- Interactive 3D Active-Site PDB Viewer -->
           <div>
             <div class="dossier-subheading">
-              <h3>Interactive 3D PDB Protein Structure</h3>
-              <span>Live RCSB coordinates rendered with 3Dmol.js · Drag to rotate · Scroll to zoom</span>
+              <h3>Interactive 3D Active-Site &amp; Ligand Binding Structure</h3>
+              <span>Live RCSB coordinates · Use Pocket Sticks &amp; Pocket Labels to inspect active-site contacts</span>
             </div>
             <div class="pdb-viewer-card">
               <div class="pdb-viewer-toolbar">
@@ -999,8 +698,10 @@
                   <button type="button" class="pdb-ctrl ${state.pdbStyle === 'cartoon-ligand' ? 'is-active' : ''}" data-action="pdb-style" data-id="cartoon-ligand">Cartoon + Ligand</button>
                   <button type="button" class="pdb-ctrl ${state.pdbStyle === 'binding-sticks' ? 'is-active' : ''}" data-action="pdb-style" data-id="binding-sticks">Pocket Sticks</button>
                   <button type="button" class="pdb-ctrl ${state.pdbStyle === 'surface-pocket' ? 'is-active' : ''}" data-action="pdb-style" data-id="surface-pocket">Surface</button>
+                  <button type="button" class="pdb-ctrl ${state.pdbLabels ? 'is-active' : ''}" data-action="pdb-labels">Pocket Labels</button>
+                  <button type="button" class="pdb-ctrl" data-action="pdb-zoom-ligand">Zoom to Site</button>
                   <button type="button" class="pdb-ctrl ${state.pdbSpin ? 'is-active' : ''}" data-action="pdb-spin">Spin</button>
-                  <button type="button" class="pdb-ctrl" data-action="pdb-reset">Reset View</button>
+                  <button type="button" class="pdb-ctrl" data-action="pdb-reset">Full View</button>
                 </div>
               </div>
               <div class="pdb-viewport-wrap">
@@ -1017,7 +718,13 @@
             </div>
           </div>
 
-          <!-- Context Biology & Optimization Checklist -->
+          <!-- Dedicated Active-Site Binding Callout -->
+          <div class="active-site-callout">
+            <h4>Where Drugs Bind Inside the Active Site</h4>
+            <p>${escapeHtml(target.mechanismDetail)}</p>
+          </div>
+
+          <!-- Disease Context & Design Checklist -->
           <div class="strategy-grid">
             <div class="strategy-card">
               <h4>
@@ -1025,31 +732,25 @@
                 ${entity.isLatin ? `<em style="font-family:var(--font-serif); font-size:15px;">${escapeHtml(entity.name)}</em>` : `<span>${escapeHtml(entity.name)}</span>`}
               </h4>
               <p>${escapeHtml(entitySpecific)}</p>
-              <p style="margin-top:10px;"><strong>Binding / Catalytic Mechanism:</strong> ${escapeHtml(target.mechanismDetail)}</p>
             </div>
             <div class="strategy-card">
-              <h4>Hit-to-Lead &amp; MedChem Design Checklist</h4>
+              <h4>Key Active-Site SAR &amp; Design Considerations</h4>
               <ul>
                 ${target.medchemChecklist.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
               </ul>
             </div>
           </div>
 
-          <!-- Chemically True RDKit 2D Reference Scaffolds with NP Origin & Exact Mass -->
+          <!-- Approved Drugs & Validated Chemical Scaffolds (RDKit 2D) -->
           <div>
             <div class="dossier-subheading">
-              <h3>Validated Reference Scaffolds (RDKit 2D + LC-HRMS Exact Mass)</h3>
-              <span>Compare your isolated bioactives against approved NP &amp; synthetic benchmarks</span>
+              <h3>Approved Drugs &amp; Validated Chemical Scaffolds (RDKit 2D)</h3>
+              <span>Chemically accurate bond-line depictions with active-site SAR &amp; physicochemical properties</span>
             </div>
             <div class="compound-grid">
               ${target.compounds
-                .map((c) => {
-                  const isMicrobial = c.npOrigin === 'bacteria' || c.npOrigin === 'fungus';
-                  const isNP = c.npOrigin !== 'synth';
-                  const ionLbl = c.ionLabel || '[M+H]+';
-                  const exactStr = typeof c.exactMass === 'number' ? c.exactMass.toFixed(4) : '—';
-                  const mhStr = typeof c.mhPlus === 'number' ? c.mhPlus.toFixed(4) : '—';
-                  return `
+                .map(
+                  (c) => `
                   <article class="compound-card">
                     <div class="compound-canvas">
                       ${getStructureSVG(c.id)}
@@ -1063,51 +764,41 @@
                         </div>
                         <span class="tag ${c.stageClass}">${escapeHtml(c.stage)}</span>
                       </div>
-
-                      <div class="compound-origin-row">
-                        <span class="tag np-${escapeHtml(c.npOrigin || 'synth')}">${escapeHtml(c.npOriginLabel || 'Benchmark')}</span>
-                        ${c.producer ? `<span class="compound-producer">${escapeHtml(c.producer)}</span>` : ''}
-                      </div>
-
+                      ${
+                        c.npOriginLabel
+                          ? `<div class="compound-origin-row">
+                               <span class="tag np-${escapeHtml(c.npOrigin || 'synth')}">${escapeHtml(c.npOriginLabel)}</span>
+                               ${c.producer ? `<span class="compound-producer">${escapeHtml(c.producer)}</span>` : ''}
+                             </div>`
+                          : ''
+                      }
                       <p class="compound-sar">${escapeHtml(c.sar)}</p>
-
-                      <!-- LC-HRMS Exact Mass & Formula Strip -->
-                      <div class="chem-props-mass">
-                        <div><span class="chem-prop-label">Formula</span><span class="chem-prop-val">${escapeHtml(c.formula || '—')}</span></div>
-                        <div><span class="chem-prop-label">Exact Mass</span><span class="chem-prop-val">${escapeHtml(exactStr)}</span></div>
-                        <div><span class="chem-prop-label">${escapeHtml(ionLbl)}</span><span class="chem-prop-val">${escapeHtml(mhStr)}</span></div>
-                      </div>
-
                       <div class="chem-props">
                         <div><span class="chem-prop-label">MW</span><span class="chem-prop-val">${escapeHtml(c.mw)}</span></div>
                         <div><span class="chem-prop-label">cLogP</span><span class="chem-prop-val">${escapeHtml(c.clogp)}</span></div>
                         <div><span class="chem-prop-label">TPSA</span><span class="chem-prop-val">${escapeHtml(c.psa)}</span></div>
                       </div>
-
                       <div class="smiles-row" title="${escapeHtml(c.smiles)}">
                         <span class="smiles-text">${escapeHtml(c.smiles)}</span>
                         <button type="button" class="btn-micro" data-action="copy-smiles" data-smiles="${escapeHtml(c.smiles)}" data-name="${escapeHtml(c.name)}">Copy SMILES</button>
                       </div>
-
                       <div class="compound-links">
-                        <a href="${c.cid ? 'https://pubchem.ncbi.nlm.nih.gov/compound/' + c.cid : 'https://pubchem.ncbi.nlm.nih.gov/#query=' + encodeURIComponent(c.pubchemQuery)}" target="_blank" rel="noopener noreferrer">PubChem${c.cid ? ' (' + c.cid + ')' : ''} ↗</a>
+                        <a href="${c.cid ? 'https://pubchem.ncbi.nlm.nih.gov/compound/' + c.cid : 'https://pubchem.ncbi.nlm.nih.gov/#query=' + encodeURIComponent(c.pubchemQuery)}" target="_blank" rel="noopener noreferrer">PubChem${c.cid ? ' (CID ' + c.cid + ')' : ''} ↗</a>
                         <a href="https://www.ebi.ac.uk/chembl/g/#search_results/all/query=${encodeURIComponent(c.pubchemQuery)}" target="_blank" rel="noopener noreferrer">ChEMBL ↗</a>
-                        ${isMicrobial ? `<a href="https://www.npatlas.org/explore/compounds#query=${encodeURIComponent(c.pubchemQuery)}" target="_blank" rel="noopener noreferrer">NPAtlas ↗</a>` : ''}
-                        ${isNP ? `<a href="https://lotus.naturalproducts.net/search/simple/${encodeURIComponent(c.pubchemQuery)}" target="_blank" rel="noopener noreferrer">LOTUS ↗</a>` : ''}
                       </div>
                     </div>
                   </article>
-                `;
-                })
+                `
+                )
                 .join('')}
             </div>
           </div>
 
-          <!-- Relevant Literature -->
+          <!-- Relevant Structural Biology Literature -->
           <div>
             <div class="dossier-subheading">
-              <h3>Relevant Literature &amp; Structural Biology</h3>
-              <span>Curated primary papers and natural-product target studies</span>
+              <h3>Structural Biology &amp; Primary Literature</h3>
+              <span>Co-crystal structure papers and active-site SAR studies</span>
             </div>
             <div class="lit-list">
               ${target.literature
@@ -1139,7 +830,7 @@
   }
 
   /* ========================================================================
-     Cell Diagram & Finder Input Bindings
+     Cell Diagram Sync
      ======================================================================== */
   function refreshCellSVG() {
     const wrap = document.getElementById('cell-svg-wrap');
@@ -1183,23 +874,6 @@
         }
       });
     });
-  }
-
-  function bindFinderInputs() {
-    const inp = document.getElementById('np-finder-input');
-    const tol = document.getElementById('np-finder-tol');
-    if (inp) {
-      inp.addEventListener('input', (e) => {
-        state.finderQuery = e.target.value;
-        refreshFinderResultsOnly();
-      });
-    }
-    if (tol) {
-      tol.addEventListener('change', (e) => {
-        state.finderTol = parseFloat(e.target.value) || 2.0;
-        refreshFinderResultsOnly();
-      });
-    }
   }
 
   /* ========================================================================
@@ -1249,7 +923,7 @@
     state.targetId = null;
     state.activePdbId = null;
     renderAll();
-    scrollToSection('stage-triage');
+    scrollToSection('stage-moa');
   }
 
   function selectMoa(id) {
@@ -1267,31 +941,13 @@
     const tgt = TARGETS.find((t) => t.id === id);
     state.activePdbId = tgt && tgt.pdbs.length ? tgt.pdbs[0] : null;
     state.pdbStyle = 'cartoon-ligand';
+    state.pdbLabels = false;
     state.pdbSpin = false;
     renderAll();
     scrollToSection('stage-dossier');
-  }
-
-  function jumpToScaffold(btn) {
-    state.diseaseId = btn.getAttribute('data-disease');
-    state.subClassId = btn.getAttribute('data-subclass');
-    state.entityId = btn.getAttribute('data-entity');
-    state.moaId = btn.getAttribute('data-moa');
-    state.targetId = btn.getAttribute('data-target');
-    const tgt = TARGETS.find((t) => t.id === state.targetId);
-    state.activePdbId = tgt && tgt.pdbs.length ? tgt.pdbs[0] : null;
-    state.pdbStyle = 'cartoon-ligand';
-    state.pdbSpin = false;
-    renderAll();
-    scrollToSection('stage-dossier');
-    showToast(`Jumped to ${btn.getAttribute('data-name')} target dossier`);
   }
 
   function resetFlow() {
-    state.sampleStage = 'crude';
-    state.sourceType = 'all';
-    state.finderQuery = '';
-    state.crudeOnly = false;
     state.diseaseId = 'antibiotics';
     state.subClassId = null;
     state.entityId = null;
@@ -1299,13 +955,14 @@
     state.targetId = null;
     state.activePdbId = null;
     state.hoveredMoaId = null;
+    state.pdbLabels = false;
     renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast('Flow reset to start');
   }
 
   /* ========================================================================
-     Clipboard & NP-Enriched Markdown Brief Export
+     Clipboard & Markdown Export
      ======================================================================== */
   async function copyText(text, msg) {
     try {
@@ -1331,15 +988,12 @@
     const m = getMoa();
     const t = getTarget();
     if (!t) return '';
-    const stageObj = NP_WORKFLOW_CONTEXT.stages.find((x) => x.id === state.sampleStage);
-    const sourceObj = NP_WORKFLOW_CONTEXT.sources.find((x) => x.id === state.sourceType);
 
     const compoundsMd = t.compounds
       .map(
         (c) =>
-          `- **${c.name}** (${c.chemClass} · ${c.npOriginLabel || 'Benchmark'}${c.producer ? ` — *${c.producer}*` : ''}) · ${c.stage}\n` +
-          `  - Formula: \`${c.formula || 'N/A'}\` | Exact Mass: \`${c.exactMass}\` | ${c.ionLabel || '[M+H]+'}: \`${c.mhPlus}\` | MW ${c.mw}, cLogP ${c.clogp}, TPSA ${c.psa}\n` +
-          `  - SAR: ${c.sar}\n` +
+          `- **${c.name}** (${c.chemClass} · ${c.stage}${c.npOriginLabel ? ` · ${c.npOriginLabel}` : ''}) — MW ${c.mw}, cLogP ${c.clogp}, TPSA ${c.psa}\n` +
+          `  - Active-Site SAR: ${c.sar}\n` +
           `  - SMILES: \`${c.smiles}\``
       )
       .join('\n');
@@ -1347,29 +1001,26 @@
       .map((l) => `- ${l.authors} (${l.year}). *${l.journal}*. "${l.title}" — https://doi.org/${l.doi}`)
       .join('\n');
 
-    return `# Natural Products Target Brief: ${t.name}
+    return `# Druggable Target Brief: ${t.name}
 
-**Sample Context:** ${stageObj ? stageObj.label : state.sampleStage} · Source: ${sourceObj ? sourceObj.label : state.sourceType}
-**Discovery Path:** ${d.name} → ${s.name} → ${e.name} (${e.clinicalCode}) → ${m.name} → ${t.name}
+**Path:** ${d.name} → ${s.name} → ${e.name} (${e.clinicalCode}) → ${m.name} → ${t.name}
 **Gene / Locus:** ${t.gene} (${t.ec})
-**Extract Amenability:** ${t.extractAmenabilityLabel || 'N/A'} | **Validation:** ${t.validation}
-**RCSB PDB Structures:** ${t.pdbs.map((p) => `[${p}](https://www.rcsb.org/structure/${p})`).join(', ')}
+**Validation:** ${t.validation}
+**RCSB PDB Co-Crystals:** ${t.pdbs.map((p) => `[${p}](https://www.rcsb.org/structure/${p})`).join(', ')}
 
-## Natural Products Screening & Deconvolution
-- **Benchtop Assay:** ${t.npBenchAssay || ''}
-- **MoA Diagnostic / Rescue:** ${t.moaDiagnostic || ''}
-- **Known NP Rediscovery Alert:** ${t.rediscoveryAlert || ''}
+## Active-Site Binding & Mechanism
+${t.mechanismDetail}
 
-## Context (${e.name})
+## Biology & Resistance (${e.name})
 ${t.entityNotes[e.id] || t.summary}
 
-## Hit-to-Lead & MedChem Checklist
+## Key Active-Site SAR & Design Considerations
 ${t.medchemChecklist.map((i) => `- ${i}`).join('\n')}
 
-## Validated Reference Scaffolds (LC-HRMS Exact Mass & SMILES)
+## Approved Drugs & Validated Scaffolds
 ${compoundsMd}
 
-## Key Literature
+## Structural Biology Literature
 ${litMd}
 `;
   }
@@ -1385,26 +1036,6 @@ ${litMd}
       const id = btn.getAttribute('data-id');
 
       switch (action) {
-        case 'set-stage':
-          state.sampleStage = id;
-          renderAll(false);
-          break;
-        case 'set-source':
-          state.sourceType = id;
-          renderAll(false);
-          break;
-        case 'toggle-crude-only':
-          state.crudeOnly = !state.crudeOnly;
-          renderAll(false);
-          break;
-        case 'clear-finder':
-          state.finderQuery = '';
-          state.crudeOnly = false;
-          renderAll(false);
-          break;
-        case 'jump-scaffold':
-          jumpToScaffold(btn);
-          break;
         case 'select-disease':
           selectDisease(id);
           break;
@@ -1430,6 +1061,14 @@ ${litMd}
           document.querySelectorAll('[data-action="pdb-style"]').forEach((el) => el.classList.toggle('is-active', el.getAttribute('data-id') === id));
           applyPdbStyle(pdbViewerInstance, id);
           break;
+        case 'pdb-labels':
+          state.pdbLabels = !state.pdbLabels;
+          btn.classList.toggle('is-active', state.pdbLabels);
+          applyPocketLabels(pdbViewerInstance, state.pdbLabels);
+          break;
+        case 'pdb-zoom-ligand':
+          zoomToActiveSite(pdbViewerInstance);
+          break;
         case 'pdb-spin':
           state.pdbSpin = !state.pdbSpin;
           btn.classList.toggle('is-active', state.pdbSpin);
@@ -1448,10 +1087,10 @@ ${litMd}
           copyText(btn.getAttribute('data-smiles'), `Copied ${btn.getAttribute('data-name')} SMILES`);
           break;
         case 'copy-link':
-          copyText(window.location.href, 'Copied shareable discovery URL');
+          copyText(window.location.href, 'Copied shareable target URL');
           break;
         case 'copy-brief':
-          copyText(buildMarkdownBrief(), 'Copied NP Markdown target brief');
+          copyText(buildMarkdownBrief(), 'Copied Markdown target brief');
           break;
       }
     });

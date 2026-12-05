@@ -1,30 +1,26 @@
-# PathwayRx NP — Natural Products Screening & Discovery Flow
+# PathwayRx — Validated Druggable Targets & 3D Active-Site Binding
 
-A zero-build, static interactive natural products drug discovery workbench designed for environmental extract labs screening **bacterial, fungal, and plant** metabolites from **crude extracts** through **semi-purified fractions** to **isolated molecules**.
+A zero-build, static interactive reference for exploring **validated druggable targets**, **approved drugs & benchmark scaffolds**, and **3D active-site co-crystal binding structures** across four major disease areas.
 
 Live GitHub Pages site: **https://basementbio.github.io/npworkflow/**
 
-## Active Natural Products Screening Domains
+## Active Disease Areas (`40 Validated Targets · 79 Drugs & Scaffolds · 79 3D PDBs`)
 
-1. **Antibiotics (6 ESKAPE Pathogens · 18 Targets · 37 Scaffolds)**
+1. **Antibiotics (6 ESKAPE Pathogens · 18 Targets · 37 Drugs & Scaffolds)**
    - **Gram-Positive**: *Enterococcus faecium* (VRE), *Staphylococcus aureus* (MRSA/VISA)
    - **Gram-Negative**: *Klebsiella pneumoniae* (CRE/KPC/NDM-1), *Acinetobacter baumannii* (CRAB), *Pseudomonas aeruginosa* (MDR/XDR), *Enterobacter* spp. (AmpC/CRE)
-   - Paired with hyperpermeable/efflux-null screening surrogates (*E. coli* Δ*tolC* / *lptD4213*), β-lactamase resistance-breaker screens, and Lipid II / Ca²⁺-dependent lipopeptide diagnostics.
-2. **Antifungals (WHO Top 4 Critical Fungal Pathogens · 6 Targets · 12 Scaffolds)**
+2. **Antifungals (WHO Top 4 Critical Fungi · 6 Targets · 12 Drugs & Scaffolds)**
    - **Yeasts**: *Cryptococcus neoformans*, *Candida auris*, *Candida albicans*
    - **Filamentous Molds**: *Aspergillus fumigatus*
-   - Includes exogenous ergosterol rescue, 0.8 M sorbitol osmotic-protection wall diagnostics, uridine rescue for mold-selective DHODH, and mammalian HepG2 Selectivity Index gates.
-3. **NP Oncology & ADC Payloads (4 Phenotypic NP Panels · 8 Targets · 16 NP Scaffolds)**
-   - **Mitotic Poisons & DNA-Damaging Payloads**: β-Tubulin Taxane Stabilizer Site (Paclitaxel, Epothilone B), β-Tubulin Vinca / Maytansine Destabilizer Sites (Vincristine, Maytansine), Topoisomerase I (Camptothecin, SN-38), Topoisomerase II (Etoposide, Doxorubicin)
-   - **Proteostasis, Chaperone & Epigenetic Axis**: 20S Proteasome β5 (Salinosporamide A, Epoxomicin), Hsp90 N-Terminal ATPase (Geldanamycin, Radicicol), Class I HDACs (Romidepsin, Trichostatin A), FKBP12–mTOR Molecular Glue (Rapamycin, Everolimus)
-4. **Antiparasitics & NTDs (4 Parasite / BSL-1 Models · 8 Targets · 14 Scaffolds)**
-   - **Protozoa**: *Plasmodium falciparum* (Food Vacuole Heme / PfKelch13, Cytochrome bc₁ Qo, PfDHODH with transgenic yDHODH diagnostic) & *Trypanosoma* / *Leishmania* spp. (Kinetoplastid β4/β5 20S Proteasome, Trypanothione Reductase)
-   - **Helminths & Nematodes**: **BSL-1 *C. elegans* surrogate** (Invertebrate GluCl Cl⁻ channel — Ivermectin/Moxidectin; Helminth β-Tubulin *ben-1*) & *Schistosoma mansoni* (Sm.TRPM_PZQ & SmTGR redox axis — Praziquantel, Artemether)
+3. **Oncology (4 Validated Target Groups · 8 Targets · 16 Drugs & Scaffolds)**
+   - **Cytoskeletal & Topoisomerase Targets**: β-Tubulin Taxane Site (Paclitaxel, Epothilone B), β-Tubulin Vinca / Maytansine Sites (Vincristine, Maytansine), Topoisomerase I (Camptothecin, SN-38), Topoisomerase II (Etoposide, Doxorubicin)
+   - **Proteostasis, Chaperone & Epigenetic Targets**: 20S Proteasome β5 (Salinosporamide A, Epoxomicin), Hsp90 ATPase (Geldanamycin, Radicicol), Class I HDACs (Romidepsin, Trichostatin A), FKBP12–mTOR FRB (Rapamycin, Everolimus)
+4. **Antiparasitics & NTDs (4 Parasite Groups · 8 Targets · 14 Drugs & Scaffolds)**
+   - **Protozoa**: *Plasmodium falciparum* (Food Vacuole Heme / PfKelch13, Cytochrome bc₁ Qo, PfDHODH) & *Trypanosoma* / *Leishmania* spp. (Kinetoplastid β4/β5 20S Proteasome, Trypanothione Reductase)
+   - **Helminths & Nematodes**: Parasitic Nematodes / *C. elegans* model (GluCl Cl⁻ channel — Ivermectin, Moxidectin; β-Tubulin — Albendazole) & *Schistosoma mansoni* (Sm.TRPM_PZQ & SmTGR — Praziquantel, Artemether)
 
-## Natural Products Workbench Capabilities
+## Key Features
 
-- **Step 00 — Sample Stage & Source Context Switcher**: Toggle `Crude Extract` / `Semi-Purified Fraction` / `Isolated Molecule` and `Bacteria` / `Fungi` / `Plants` to dynamically adapt prep/cleanup protocols (e.g., PVPP tannin stripping, OSMAC blanks), assay strategies, and frequent-hitter dereplication watchlists.
-- **Quick LC-HRMS `m/z` & Crude-Amenability Finder**: Search all 79 reference scaffolds by observed `m/z` (`[M+H]+`, `[M-H]-`, `[M+Na]+`, or exact mass with configurable `± Da` tolerance), producer organism, chemical class, or molecular formula, and filter for **Crude-Extract Ready** targets.
-- **Step 04 — Benchtop Screening Cascade & Dereplication Triage**: Per-panel 4-box protocol covering Primary Assay (matched to sample stage), Counter-Screen & Selectivity Gate, MoA Deconvolution Bridge, and Frequent-Hitter Watchlist.
-- **Interactive 3D PDB Protein Viewer (`3Dmol.js`)**: 79 RCSB PDB structures with Cartoon + Ligand, Binding Pocket Sticks, Surface, Spin, and Reset controls.
-- **Chemically True 2D Scaffolds (`RDKit + CoordGen`)**: Every scaffold includes NP Origin & Producing Organism, RDKit-verified Molecular Formula, Exact Monoisotopic Mass, `[M+H]+`, MW, cLogP, TPSA, copyable SMILES, Zoom modal, and direct PubChem, ChEMBL, NPAtlas, and LOTUS links.
+- **Interactive 3D Active-Site PDB Viewer (`3Dmol.js`)**: Inspect live RCSB PDB co-crystal structures with **Cartoon + Ligand**, **Pocket Sticks** (5 Å binding-site residues), **Surface**, **Pocket Labels** (4.5 Å residue IDs), **Zoom to Site**, **Spin**, and **Full View**.
+- **RDKit-Rendered 2D Approved Drugs & Scaffolds**: Accurate bond-line depictions from PubChem-verified SMILES with clinical approval status, natural-product / synthetic origin, active-site SAR, MW / cLogP / TPSA, Zoom modal, SMILES copy, and PubChem/ChEMBL links.
+- **Interactive Compartment Maps & Deep-Linking**: Synchronized SVG cell/organism compartment schematics, shareable hash URLs, and one-click Markdown Target Brief export.
