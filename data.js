@@ -3514,7 +3514,7 @@
     "medchemChecklist": [
       "Preserve parasite-selective Fe\u00b2\u207a-heme activation while optimizing half-life and oral exposure.",
       "Test ring-stage survival (RSA0-3h) on PfKelch13 C580Y and CQ-resistant PfCRT Dd2 strains early.",
-      "Measure HepG2 Selectivity Index (target SI \u2265 10 for crude extract, \u2265 50 for purified compound)."
+      "Maintain high selectivity over mammalian cells (HepG2 SI \u2265 50) and optimize endoperoxide stability for single-exposure or oral ACT dosing."
     ],
     "compounds": [
       {
